@@ -2666,6 +2666,7 @@
         "removeOlderUnit": "3600",
         "cutout": 0,
         "useOneColor": false,
+        "useUTC": false,
         "colors": [
             "#d20000",
             "#0000ff",
@@ -2678,6 +2679,8 @@
             "#c5b0d5"
         ],
         "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
         "x": 1139,
         "y": 1127,
         "wires": [
@@ -2713,6 +2716,15 @@
         "type": "inject",
         "z": "b7f67da0.fbf1",
         "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
         "repeat": "",
         "crontab": "",
         "once": false,
@@ -2783,6 +2795,9 @@
         "func": "if(msg.name==\"Startsida\") {\n    return msg;\n}",
         "outputs": 1,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 277,
         "y": 1134,
         "wires": [
@@ -2806,6 +2821,7 @@
         "randomLast": "5",
         "randomUnits": "seconds",
         "drop": true,
+        "allowrate": false,
         "outputs": 1,
         "x": 437,
         "y": 1134,
@@ -4077,6 +4093,8 @@
         "outputs": 0,
         "ok": "OK",
         "cancel": "",
+        "raw": false,
+        "className": "",
         "topic": "",
         "name": "",
         "x": 706,
@@ -4094,6 +4112,8 @@
         "tostatus": true,
         "complete": "payload",
         "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
         "x": 498,
         "y": 70,
         "wires": []
@@ -4599,7 +4619,9 @@
         "format": "<p>{{msg.payload}}</p>",
         "storeOutMessages": true,
         "fwdInMessages": true,
+        "resendOnRefresh": false,
         "templateScope": "local",
+        "className": "",
         "x": 1278,
         "y": 119,
         "wires": [
@@ -5187,8 +5209,10 @@
         "delay": "0",
         "topic": "size",
         "sendOnBlur": true,
-        "x": 1549,
-        "y": 238,
+        "className": "",
+        "topicType": "str",
+        "x": 1540,
+        "y": 700,
         "wires": [
             [
                 "6de034de.5247fc"
@@ -5212,8 +5236,8 @@
                 "type": "str"
             }
         ],
-        "x": 1119,
-        "y": 238,
+        "x": 1670,
+        "y": 740,
         "wires": [
             [
                 "d2d81f6.b578ce"
@@ -6794,8 +6818,8 @@
                 "type": "str"
             }
         ],
-        "x": 1326,
-        "y": 238,
+        "x": 1500,
+        "y": 880,
         "wires": [
             [
                 "655c24ec.f9bbdc"
@@ -7230,6 +7254,54 @@
         "wires": [
             [
                 "970855f5769ef4c1"
+            ]
+        ]
+    },
+    {
+        "id": "115cea4486256e00",
+        "type": "exec",
+        "z": "b7f67da0.fbf1",
+        "command": "sudo date -s \"$(wget -qSO- --max-redirect=0 google.com 2>&1 | grep Date: | cut -d' ' -f5-8)Z\"",
+        "addpay": "",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "",
+        "winHide": false,
+        "oldrc": false,
+        "name": "Synka tiden",
+        "x": 1630,
+        "y": 980,
+        "wires": [
+            [],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "20f5b5946ff137b8",
+        "type": "ui_button",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "group": "a8bf2b6e.6abc18",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "Synka Tiden",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 1450,
+        "y": 980,
+        "wires": [
+            [
+                "115cea4486256e00"
             ]
         ]
     },
@@ -21741,6 +21813,7 @@
         "append": "",
         "useSpawn": "false",
         "timer": "",
+        "winHide": false,
         "oldrc": false,
         "name": "",
         "x": 800,
@@ -21770,8 +21843,8 @@
         "checkall": "true",
         "repair": false,
         "outputs": 1,
-        "x": 1030,
-        "y": 560,
+        "x": 1490,
+        "y": 440,
         "wires": [
             [
                 "a78afa00.9a6818"
@@ -21797,7 +21870,7 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 1200,
+        "x": 1480,
         "y": 560,
         "wires": [
             [
@@ -21993,6 +22066,7 @@
         "append": "",
         "useSpawn": "false",
         "timer": "",
+        "winHide": false,
         "oldrc": false,
         "name": "",
         "x": 810,
