@@ -48,3 +48,28 @@ test('uses zero adjustment for unknown levels', () => {
 
     assert.deepEqual(graph.values[0].data[1].map(p => p.y), [0]);
 });
+
+test('applies custom verycheap and veryexpensive thresholds in ore when enable_own_setting is true', () => {
+    const sample = {
+        today: [
+            { startsAt: '2026-11-06T00:00:00+01:00', energy: 0.40, level: 'NORMAL' },
+            { startsAt: '2026-11-06T00:15:00+01:00', energy: 0.60, level: 'VERY_CHEAP' },
+            { startsAt: '2026-11-06T00:30:00+01:00', energy: 1.50, level: 'VERY_EXPENSIVE' },
+            { startsAt: '2026-11-06T00:45:00+01:00', energy: 2.20, level: 'EXPENSIVE' }
+        ],
+        tomorrow: []
+    };
+    const cfg = {
+        enable_own_setting: true,
+        verycheap: '50',
+        veryexpensive: '200',
+        heat_very_cheap_s1: 3,
+        heat_cheap_s1: 1,
+        heat_expensive_s1: -1,
+        heat_very_expensive_s1: -3
+    };
+
+    const graph = buildPriceGraph(sample, cfg, 's1');
+    assert.deepEqual(graph.values[0].data[1].map(p => p.y), [3, 1, -1, -3]);
+    assert.equal(buildPriceGraph.resolvePriceLevel(0.40, 'NORMAL', { enable_own_setting: false, verycheap: 50 }), 'NORMAL');
+});

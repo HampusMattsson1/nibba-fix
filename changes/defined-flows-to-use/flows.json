@@ -1079,7 +1079,7 @@
         "type": "function",
         "z": "c191a5d.5d76258",
         "name": "",
-        "func": "let config = msg.config;\nlet pluginName = env.get(\"Name\");\nif(config===undefined) return;\nif(config[pluginName]===undefined) {config[pluginName] = {}}\nconfig[pluginName][msg.topic] = msg.payload;\nnode.send({payload:config});",
+        "func": "let config = msg.config;\nlet pluginName = env.get(\"Name\");\nif(config===undefined) return;\nif(config[pluginName]===undefined) {config[pluginName] = {}}\nif(config[pluginName][msg.topic] === msg.payload) return;\nconfig[pluginName][msg.topic] = msg.payload;\nnode.send({payload:config}); ",
         "outputs": 1,
         "noerr": 0,
         "x": 344,
@@ -14187,7 +14187,7 @@
         "label": "Token",
         "tooltip": "",
         "group": "f481a5f0.f9f1c8",
-        "order": 7,
+        "order": 8,
         "width": 0,
         "height": 0,
         "passthru": false,
@@ -14280,8 +14280,7 @@
             [
                 "1e4f140c.04c97c",
                 "419d4955.0dded8",
-                "749fe356.3ce75c",
-                "aa3b6866.eabab8"
+                "749fe356.3ce75c"
             ]
         ]
     },
@@ -14364,7 +14363,7 @@
         "type": "ui_dropdown",
         "z": "960078e.e3e6d88",
         "name": "",
-        "label": "Datasource",
+        "label": "Datakälla",
         "tooltip": "",
         "place": "Choose source",
         "group": "f481a5f0.f9f1c8",
@@ -15658,7 +15657,7 @@
         "type": "function",
         "z": "960078e.e3e6d88",
         "name": "",
-        "func": "if(msg.payload===false) {\n    msg.payload = \"\";\n    msg.topic = \"source\";\n    return msg;\n}\n",
+        "func": "return;",
         "outputs": 1,
         "noerr": 0,
         "x": 246,
@@ -17801,7 +17800,7 @@
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "f481a5f0.f9f1c8",
-        "order": 8,
+        "order": 9,
         "width": 0,
         "height": 0,
         "passthru": false,
@@ -17871,7 +17870,7 @@
         "type": "function",
         "z": "960078e.e3e6d88",
         "name": "Enable/Disable Source",
-        "func": "let source = msg.payload.price.source;\nif(source==\"priceai\") {\n    msg = {\n    enabled:true\n};\nreturn msg;\n} else {\n    msg = {\n    enabled:false\n};\nreturn msg;\n}\n",
+        "func": "let source = msg.payload.price.source;\nif(source==\"priceai\" || source==\"tibber\") {\n    msg = {\n    enabled:true\n};\nreturn msg;\n} else {\n    msg = {\n    enabled:false\n};\nreturn msg;\n}\n",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
@@ -17886,8 +17885,6 @@
                 "1b257f41df665627",
                 "4fb3c631e172cf1d",
                 "39dd2bebeb834d24",
-                "3d0234237b9d7ce1",
-                "cf4ace3cd4482f7a",
                 "7efd1f95a11f8703",
                 "e4ed0ba503534dcf"
             ]
@@ -18057,7 +18054,7 @@
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "f481a5f0.f9f1c8",
-        "order": 13,
+        "order": 14,
         "width": 0,
         "height": 0,
         "passthru": false,
@@ -18130,7 +18127,7 @@
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "f481a5f0.f9f1c8",
-        "order": 12,
+        "order": 13,
         "width": 0,
         "height": 0,
         "passthru": false,
@@ -18174,9 +18171,9 @@
         "type": "ui_text",
         "z": "960078e.e3e6d88",
         "group": "f481a5f0.f9f1c8",
-        "order": 10,
+        "order": 11,
         "width": "12",
-        "height": "3",
+        "height": "2",
         "name": "Högt/Lågt pris info",
         "label": "{{msg.label}}",
         "format": "",
@@ -18241,7 +18238,7 @@
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "f481a5f0.f9f1c8",
-        "order": 11,
+        "order": 12,
         "width": 0,
         "height": 0,
         "passthru": false,
@@ -18341,7 +18338,7 @@
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "f481a5f0.f9f1c8",
-        "order": 9,
+        "order": 10,
         "width": 0,
         "height": 0,
         "passthru": false,
@@ -18561,7 +18558,7 @@
         "tooltip": "",
         "place": "",
         "group": "f481a5f0.f9f1c8",
-        "order": 6,
+        "order": 7,
         "width": 0,
         "height": 0,
         "passthru": false,
@@ -22402,6 +22399,76 @@
             [
                 "f5f441e5.fad08"
             ]
+        ]
+    },
+    {
+        "id": "nibepi_os_time_http_in",
+        "type": "http in",
+        "z": "51e88f22.62d4a",
+        "name": "OS Time Endpoint",
+        "url": "/nibepi-os-time",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 420,
+        "wires": [
+            [
+                "nibepi_os_time_fn"
+            ]
+        ]
+    },
+    {
+        "id": "nibepi_os_time_fn",
+        "type": "function",
+        "z": "51e88f22.62d4a",
+        "name": "Format OS Time",
+        "func": "const d = new Date();\nconst pad = n => String(n).padStart(2, \"0\");\nconst formatted = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;\nmsg.payload = { time: formatted };\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 420,
+        "wires": [
+            [
+                "nibepi_os_time_http_out"
+            ]
+        ]
+    },
+    {
+        "id": "nibepi_os_time_http_out",
+        "type": "http response",
+        "z": "51e88f22.62d4a",
+        "name": "",
+        "statusCode": "200",
+        "headers": {
+            "content-type": "application/json"
+        },
+        "x": 580,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "nibepi_os_clock_template",
+        "type": "ui_template",
+        "z": "51e88f22.62d4a",
+        "group": "",
+        "name": "OS Clock Header",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "format": "<script>\n(function() {\n  function updateOsClock() {\n    fetch(\"/nibepi-os-time\")\n      .then(function(r) { return r.json(); })\n      .then(function(data) {\n        var toolbar = document.querySelector(\"md-toolbar .md-toolbar-tools\");\n        if (!toolbar || !data || !data.time) return;\n        var el = document.getElementById(\"nibepi-os-clock\");\n        if (!el) {\n          el = document.createElement(\"span\");\n          el.id = \"nibepi-os-clock\";\n          el.style.marginLeft = \"auto\";\n          el.style.fontSize = \"14px\";\n          el.style.fontWeight = \"normal\";\n          el.style.opacity = \"0.9\";\n          el.style.whiteSpace = \"nowrap\";\n          toolbar.appendChild(el);\n        }\n        el.textContent = \"OS: \" + data.time;\n      })\n      .catch(function() {});\n  }\n  if (!window.__nibepiOsClockStarted) {\n    window.__nibepiOsClockStarted = true;\n    setTimeout(updateOsClock, 1000);\n    setInterval(updateOsClock, 10000);\n  }\n})();\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "global",
+        "className": "",
+        "x": 160,
+        "y": 480,
+        "wires": [
+            []
         ]
     }
 ]

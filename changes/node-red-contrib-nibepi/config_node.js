@@ -929,12 +929,14 @@ module.exports = function(RED) {
                 const fetchPrices = elprisToken.test(config.price.token) ? getElprisData : getTibberData;
                 await fetchPrices().then(result => {
                     data.tibber = result;
+                    const currentPrice = result.data.viewer.homes[0].currentSubscription.priceInfo.current;
+                    const effectiveLevel = buildPriceGraph.resolvePriceLevel(currentPrice.energy, currentPrice.level, config.price);
                     data.price_current = {};
-                    data.price_current.data = Number((result.data.viewer.homes[0].currentSubscription.priceInfo.current.energy*100).toFixed(2))
-                    data.price_current.raw_data = Number((result.data.viewer.homes[0].currentSubscription.priceInfo.current.energy*100).toFixed(2))
+                    data.price_current.data = Number((currentPrice.energy*100).toFixed(2))
+                    data.price_current.raw_data = Number((currentPrice.energy*100).toFixed(2))
                     data.price_level = {};
-                    data.price_level.data = result.data.viewer.homes[0].currentSubscription.priceInfo.current.level;
-                    data.price_level.raw_data = result.data.viewer.homes[0].currentSubscription.priceInfo.current.level;
+                    data.price_level.data = effectiveLevel;
+                    data.price_level.raw_data = effectiveLevel;
                     priceAdjustCurve(data)
                     nibeData.emit('pluginPrice',data);
                     nibeData.emit('pluginPriceGraph',tibberBuildGraph(result,data.system));

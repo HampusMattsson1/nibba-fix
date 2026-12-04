@@ -105,9 +105,11 @@
             "EN":"<p><b>MQTT</b></p><br>Activate the MQTT broker.<br>NibePi has an internal MQTT broker that runs on 127.0.0.1:1883, You can also use an external broker just by changing the connection details. Activate HA auto discovery, if Home Assistant should detect NibePi's sensors automatically.",
             "DE":"<p><b>MQTT</b></p><br>Aktiviert den MQTT broker.<br>NibePi hat einen internen MQTT Broker, der auf 127.0.0.1:1883 läuft.<br>Wenn deaktiviert, kann hier ein externer Broker angegeben werden.<br>Aktiviere HA Auto Discovery, wenn HomeAssistant die NibePi Sensoren automatisch erkennen soll."
         },"plejd_info": {
-            "SE":"<p><b>Plejd</b></p><br>Aktivera Plejd MQTT Gateway.<br>NibePi kan simulera en Plejd MQTT Gateway via ett projekt som heter plejd2mqtt.<br>Home Assistant/OpenHAB kan automatiskt upptäcka Plejdenheterna via MQTT Discovery<br>Ange den MQTT Broker nedan som gatewayen ska ansluta till.<br>NibePi har en inbyggd broker på 127.0.0.1:1883<br>"
+            "SE":"<p><b>Plejd</b></p><br>Aktivera Plejd MQTT Gateway.<br>NibePi kan simulera en Plejd MQTT Gateway via ett projekt som heter plejd2mqtt.<br>Home Assistant/OpenHAB kan automatiskt upptäcka Plejdenheterna via MQTT Discovery<br>Ange den MQTT Broker nedan som gatewayen ska ansluta till.<br>NibePi har en inbyggd broker på 127.0.0.1:1883<br>",
+            "EN":"<p><b>Plejd</b></p><br>Activate Plejd MQTT Gateway.<br>NibePi can simulate a Plejd MQTT Gateway via plejd2mqtt.<br>Home Assistant/OpenHAB can automatically discover Plejd devices via MQTT Discovery.<br>Enter the MQTT Broker below that the gateway should connect to.<br>NibePi has a built-in broker at 127.0.0.1:1883<br>"
         },"plejd_login": {
-            "SE":"Ange Inloggningsinformation till Plejds molntjänst för att få kontakt med enheterna<br>OBS. Vid ändringar behöver gatewayen startas om<br>"
+            "SE":"Ange Inloggningsinformation till Plejds molntjänst för att få kontakt med enheterna<br>OBS. Vid ändringar behöver gatewayen startas om<br>",
+            "EN":"Enter login details for Plejd cloud service to connect to the devices.<br>NOTE: The gateway needs to be restarted after changes.<br>"
         },"cloud_name": {
             "SE":"<b>Anläggning</b>",
             "EN":"<b>Place</b>"
@@ -626,6 +628,66 @@
             "SE":"S-Serien",
             "EN":"S-Series",
             "DE":"S-Serie"
+        },"price_area_label": {
+            "SE":"Elområde",
+            "EN":"Price area"
+        },"price_tibber_home": {
+            "SE":"Hus-ID",
+            "EN":"Home ID"
+        },"price_time_label": {
+            "SE":"Antal timmar",
+            "EN":"Hours"
+        },"price_min_spread": {
+            "SE":"Minsta prisskillnad (öre)",
+            "EN":"Minimum spread (öre)"
+        },"price_lowhigh_setting_info": {
+            "SE":"Ange egna prisgränser i öre för när elpriset ska räknas som väldigt högt eller väldigt lågt.",
+            "EN":"Set custom price thresholds in öre for very high and very low electricity prices."
+        },"price_enable_own_setting": {
+            "SE":"Använd egna prisgränser",
+            "EN":"Use custom price thresholds"
+        },"price_now_level_hw": {
+            "SE":"Elprisnivå (Varmvatten)",
+            "EN":"Price level (Hot water)"
+        },"price_enable_pool": {
+            "SE":"Aktivera poolreglering",
+            "EN":"Enable pool control"
+        },"price_pool_info": {
+            "SE":"Inställningar för poolreglering utifrån elpris.",
+            "EN":"Settings for pool control based on electricity price."
+        },"price_normal_start": {
+            "SE":"Normalt pris (Start)",
+            "EN":"Normal price (Start)"
+        },"price_normal_stop": {
+            "SE":"Normalt pris (Stopp)",
+            "EN":"Normal price (Stop)"
+        },"pool_max_temp": {
+            "SE":"Maxtemperatur pool",
+            "EN":"Pool max temperature"
+        },"enable_up": {
+            "SE":"Tillåt höjning av värme",
+            "EN":"Allow raising heat"
+        },"enable_down": {
+            "SE":"Tillåt sänkning av värme",
+            "EN":"Allow lowering heat"
+        },"log_price": {
+            "SE":"Logga elprisreglering",
+            "EN":"Log price control"
+        },"host": {
+            "SE":"Värdadress",
+            "EN":"Host"
+        },"port": {
+            "SE":"Port",
+            "EN":"Port"
+        },"user": {
+            "SE":"Användarnamn",
+            "EN":"Username"
+        },"pass": {
+            "SE":"Lösenord",
+            "EN":"Password"
+        },"topic": {
+            "SE":"Ämne (Topic)",
+            "EN":"Topic"
         }
 
     }
