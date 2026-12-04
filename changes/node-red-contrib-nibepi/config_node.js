@@ -5,6 +5,7 @@ module.exports = function(RED) {
     const http = require('http');
     const tls = require('tls');
     const buildPriceGraph = require('./price_graph.js');
+    const hotwaterPeriodic = require('./hotwater_periodic.js');
     const nibeData = new EventEmitter()
     const nibe = require('nibepi')
     var serialPort = "";
@@ -790,6 +791,7 @@ module.exports = function(RED) {
     const priceAdjustCurve = (dataIn) => {
         var data = Object.assign({}, dataIn);
         let level = data.price_level.data;
+        periodicPriceLevel = level;
         let system = data.system;
         let inside = data.priceSensor;
         if(level!==undefined && level!==0) {
@@ -1139,6 +1141,51 @@ module.exports = function(RED) {
     }
     let hwSavedTemp = [];
     let hwTargetValue;
+    let hwPeriodicStartedAt;
+    let hwPeriodicAction;
+    let periodicPriceLevel;
+    async function hotwaterPeriodicRun() {
+        const config = nibe.getConfig();
+        const hw = config.hotwater || {};
+        if(hw.periodic_enable!==true) return;
+        const now = Date.now();
+        if(hw.periodic_last_run===undefined) {
+            hw.periodic_last_run = now;
+            config.hotwater = hw;
+            nibe.setConfig(config);
+        }
+        const hwON = await getNibeData(hP['startHW']);
+        if(hwPeriodicStartedAt!==undefined) {
+            const bt6 = await getNibeData(hP['bt6']);
+            const stop = await getNibeData(hP['periodic_stop']);
+            if(hotwaterPeriodic.periodicStopReached({now:now,startedAt:hwPeriodicStartedAt,bt6:bt6.data,stopTemp:stop.data,maxRunMs:6*60*60000})) {
+                nibe.setData(hP['startHW'],0);
+                hwPeriodicStartedAt = undefined;
+                hwPeriodicAction = 'done';
+                nibeData.emit('pluginHotwaterPeriodic',{state:'done',priceLevel:periodicPriceLevel,due:hw.periodic_last_run});
+            }
+            return;
+        }
+        const decision = hotwaterPeriodic.periodicDecision({
+            now:now,
+            lastRun:hw.periodic_last_run,
+            intervalDays:Number(hw.periodic_interval_days)||14,
+            maxPostponeDays:hw.periodic_max_postpone_days!==undefined ? Number(hw.periodic_max_postpone_days) : 3,
+            priceLevel:periodicPriceLevel,
+            luxuryRunning:hwON.raw_data===4
+        });
+        if(decision.action==='start') {
+            hw.periodic_last_run = now;
+            config.hotwater = hw;
+            nibe.setConfig(config);
+            nibe.setData(hP['startHW'],4);
+            hwPeriodicStartedAt = now;
+        }
+        if(decision.action!==hwPeriodicAction) {
+            hwPeriodicAction = decision.action;
+            nibeData.emit('pluginHotwaterPeriodic',{state:decision.action,priceLevel:periodicPriceLevel,due:decision.due});
+        }
+    }
     async function hotwaterPlugin() {
         let time = Date.now();
         let hwTriggerTemp;
@@ -2013,6 +2060,7 @@ const checkTranslation = (node) => {
                 nibeData.emit('updateGraph');
                 minuteUpdate();
                 hotwaterPlugin();
+                hotwaterPeriodicRun().catch(err => console.error(`Periodisk varmvatten: ${err}`));
                 runFan()
             }
             
