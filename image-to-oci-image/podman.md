@@ -1,10 +1,10 @@
-podman build -t nibepi-runtime image-to-oci-image\nibepi-runtime
-
 podman build -f image-to-oci-image/nibepi-runtime/Containerfile -t nibepi-runtime .
 
-podman build -f image-to-oci-image/nibepi-runtime/Containerfile -t nibepi-runtime
+## Lightweight variant
 
-podman build -f image-to-oci-image/nibepi-runtime/Containerfile -t nibepi-runtime .
+podman build -f image-to-oci-image/nibepi-runtime/Containerfile.lightweight -t nibepi-runtime-lightweight .
+
+podman run -d --name nibepi-lightweight -p 1882:1880 localhost/nibepi-runtime-lightweight:latest
 
 ## Kör lokalt
 

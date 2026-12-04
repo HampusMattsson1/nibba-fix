@@ -1,0 +1,38 @@
+FROM docker.io/library/node:16-bookworm-slim AS runtime
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl git python3 make g++ libatomic1 \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g n \
+ && n 12.22.12 \
+ && npm install -g node-gyp@9 node-red@2 \
+ && npm config set -g node_gyp "$(npm root -g)/node-gyp/bin/node-gyp.js" \
+ && usermod -l pi -d /home/pi -m node \
+ && groupmod -n pi node
+
+ENV HOME=/home/pi \
+    NODE_OPTIONS=--max_old_space_size=256
+WORKDIR /home/pi
+
+COPY --chown=pi:pi node-red-contrib-nibepi /home/pi/src/node-red-contrib-nibepi
+COPY --chown=pi:pi changes/node-red-contrib-nibepi/ /home/pi/src/node-red-contrib-nibepi/
+
+RUN cd /home/pi/src/node-red-contrib-nibepi \
+ && npm install --only=production \
+ && mkdir -p /home/pi/.node-red \
+ && cd /home/pi/.node-red \
+ && npm install /home/pi/src/node-red-contrib-nibepi node-red-dashboard@~2.22.1 node-red-node-ui-list@~0.2.5 \
+ && npm cache clean --force \
+ && cd / \
+ && apt-get purge -y --auto-remove git python3 make g++ \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/* /root/.npm /root/.cache \
+ && chown -R pi:pi /home/pi
+
+COPY --chown=pi:pi changes/defined-flows-to-use/flows.json /home/pi/.node-red/flows.json
+COPY --chown=pi:pi changes/defined-flows-to-use/settings.js /home/pi/.node-red/settings.js
+
+EXPOSE 1880
+USER pi
+CMD ["node-red", "--userDir", "/home/pi/.node-red"]

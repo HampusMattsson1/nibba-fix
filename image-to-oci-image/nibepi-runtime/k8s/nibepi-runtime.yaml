@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: nibepi-runtime
-          image: localhost/nibepi-runtime:latest
+          image: localhost/nibepi-runtime:1
           imagePullPolicy: Never
           env:
             - name: NIBEPI_ELPRIS_TOKEN
