@@ -101,6 +101,9 @@
             }
         ],
         "out": [],
+        "env": [],
+        "meta": {},
+        "color": "#DDAA99",
         "icon": "node-red/alert.png"
     },
     {
@@ -317,7 +320,8 @@
         "order": 1,
         "disp": false,
         "width": "12",
-        "collapse": false
+        "collapse": false,
+        "className": ""
     },
     {
         "id": "4f8b35d1.5c8fec",
@@ -347,7 +351,8 @@
         "order": 1,
         "disp": false,
         "width": "12",
-        "collapse": false
+        "collapse": false,
+        "className": ""
     },
     {
         "id": "ad7a33f3.24adf",
@@ -367,7 +372,8 @@
         "order": 5,
         "disp": false,
         "width": "12",
-        "collapse": false
+        "collapse": false,
+        "className": ""
     },
     {
         "id": "53b18b65.7718c4",
@@ -706,7 +712,8 @@
         "order": 3,
         "disp": false,
         "width": "6",
-        "collapse": false
+        "collapse": false,
+        "className": ""
     },
     {
         "id": "1b40f24f.7b6d9e",
@@ -736,7 +743,8 @@
         "order": 1,
         "disp": false,
         "width": "12",
-        "collapse": false
+        "collapse": false,
+        "className": ""
     },
     {
         "id": "6ee1e12a.a6f04",
@@ -1054,6 +1062,39 @@
         "order": 12,
         "width": "6",
         "height": "1"
+    },
+    {
+        "id": "e9df3293dd1a3b3c",
+        "type": "ui_group",
+        "name": "Utomhus Data",
+        "tab": "b75c3bdd.9e0ae8",
+        "order": 5,
+        "disp": true,
+        "width": "12",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "2aec60187e60158d",
+        "type": "ui_group",
+        "name": "Inomhusreglering S1",
+        "tab": "b75c3bdd.9e0ae8",
+        "order": 6,
+        "disp": true,
+        "width": "12",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "0b37f7a50234d254",
+        "type": "ui_group",
+        "name": "Elprisreglering",
+        "tab": "b75c3bdd.9e0ae8",
+        "order": 7,
+        "disp": true,
+        "width": "12",
+        "collapse": false,
+        "className": ""
     },
     {
         "id": "24d4f99f.449346",
@@ -1981,6 +2022,7 @@
         "append": "",
         "useSpawn": "false",
         "timer": "",
+        "winHide": false,
         "oldrc": false,
         "name": "Set READ-ONLY filesystem",
         "x": 421,
@@ -1996,6 +2038,15 @@
         "type": "inject",
         "z": "51e88f22.62d4a",
         "name": "Start",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
         "repeat": "",
         "crontab": "",
         "once": false,
@@ -2020,6 +2071,7 @@
         "append": "",
         "useSpawn": "false",
         "timer": "",
+        "winHide": false,
         "oldrc": false,
         "name": "Set READ/WRITE filesystem",
         "x": 421,
@@ -2035,6 +2087,15 @@
         "type": "inject",
         "z": "51e88f22.62d4a",
         "name": "Start",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
         "repeat": "",
         "crontab": "",
         "once": false,
@@ -2405,6 +2466,9 @@
         "func": "let data = global.get('data')||[];\nif(msg.raw!==undefined) {\n    let index = data.findIndex(n => n.register == msg.raw.register);\n    if(index!==-1) {\n        data[index] = msg.raw;\n    } else {\n        data.push(msg.raw);\n    }\n    global.set('data',data)\n    \n}\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 267,
         "y": 112,
         "wires": [
@@ -2554,225 +2618,6 @@
         ]
     },
     {
-        "id": "c559c6e7.c4b388",
-        "type": "ui_text_input",
-        "z": "b7f67da0.fbf1",
-        "name": "Latitud",
-        "label": "{{msg.label}}",
-        "tooltip": "",
-        "group": "a8bf2b6e.6abc18",
-        "order": 3,
-        "width": 0,
-        "height": 0,
-        "passthru": false,
-        "mode": "text",
-        "delay": "0",
-        "topic": "lat",
-        "sendOnBlur": true,
-        "x": 820,
-        "y": 525,
-        "wires": [
-            [
-                "ba1e9bfe.f81a78"
-            ]
-        ]
-    },
-    {
-        "id": "3698a0bc.b86fc",
-        "type": "ui_text_input",
-        "z": "b7f67da0.fbf1",
-        "name": "Longitud",
-        "label": "{{msg.label}}",
-        "tooltip": "",
-        "group": "a8bf2b6e.6abc18",
-        "order": 4,
-        "width": 0,
-        "height": 0,
-        "passthru": false,
-        "mode": "text",
-        "delay": "0",
-        "topic": "lon",
-        "sendOnBlur": true,
-        "className": "",
-        "topicType": "str",
-        "x": 830,
-        "y": 574,
-        "wires": [
-            [
-                "18984de6.08fc72"
-            ]
-        ]
-    },
-    {
-        "id": "97d47914.109668",
-        "type": "comment",
-        "z": "b7f67da0.fbf1",
-        "name": "Husdata",
-        "info": "",
-        "x": 680,
-        "y": 500,
-        "wires": []
-    },
-    {
-        "id": "6b8355d0.18512c",
-        "type": "nibe-request",
-        "z": "b7f67da0.fbf1",
-        "server": "844659a2.8d8508",
-        "name": "cpr_tot_kwh",
-        "x": 609,
-        "y": 1134,
-        "wires": [
-            [
-                "c1d7dd0f.8b712"
-            ],
-            []
-        ]
-    },
-    {
-        "id": "c1d7dd0f.8b712",
-        "type": "nibe-request",
-        "z": "b7f67da0.fbf1",
-        "server": "844659a2.8d8508",
-        "name": "cpr_hw_kwh",
-        "x": 770,
-        "y": 1134,
-        "wires": [
-            [
-                "d34de900.a6d0d8"
-            ],
-            []
-        ]
-    },
-    {
-        "id": "99ffc02f.7bb77",
-        "type": "ui_chart",
-        "z": "b7f67da0.fbf1",
-        "name": "Kompressorförbrukning",
-        "group": "1d61b1b5.3ea93e",
-        "order": 5,
-        "width": 0,
-        "height": 0,
-        "label": "",
-        "chartType": "pie",
-        "legend": "true",
-        "xformat": "HH:mm",
-        "interpolate": "linear",
-        "nodata": "",
-        "dot": false,
-        "ymin": "",
-        "ymax": "",
-        "removeOlder": "48",
-        "removeOlderPoints": "",
-        "removeOlderUnit": "3600",
-        "cutout": 0,
-        "useOneColor": false,
-        "useUTC": false,
-        "colors": [
-            "#d20000",
-            "#0000ff",
-            "#ff7f0e",
-            "#2ca02c",
-            "#98df8a",
-            "#d62728",
-            "#ff9896",
-            "#9467bd",
-            "#c5b0d5"
-        ],
-        "outputs": 1,
-        "useDifferentColor": false,
-        "className": "",
-        "x": 1139,
-        "y": 1127,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "d34de900.a6d0d8",
-        "type": "function",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "func": "if(msg.cpr_tot_kwh!==undefined && msg.cpr_tot_kwh!==0) {\n    let hide = {\n        \"group\":\n            {\"show\":\n                [\"Startsida_Kompressorförbrukning\"]\n            }\n        }\n    node.send([null,null,{payload:hide}]);\n    node.send({topic:\"Värme\",payload:Number((msg.cpr_tot_kwh-msg.cpr_hw_kwh).toFixed(0))});\n    node.send([null,{topic:\"Varmvatten\",payload:Number(msg.cpr_hw_kwh.toFixed(0))}]);\n} else {\n    let hide = {\n        \"group\":\n            {\"hide\":\n                [\"Startsida_Kompressorförbrukning\"]\n            }\n        }\n    node.send([null,null,{payload:hide}]);\n}\n",
-        "outputs": 3,
-        "noerr": 0,
-        "x": 918,
-        "y": 1134,
-        "wires": [
-            [
-                "99ffc02f.7bb77",
-                "a508560f.9d9228"
-            ],
-            [
-                "b7aacf55.4c083",
-                "99ffc02f.7bb77"
-            ],
-            [
-                "bbeace10.c8e3d"
-            ]
-        ]
-    },
-    {
-        "id": "a5330dfd.4dd73",
-        "type": "inject",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "props": [
-            {
-                "p": "payload"
-            },
-            {
-                "p": "topic",
-                "vt": "str"
-            }
-        ],
-        "repeat": "",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "",
-        "payload": "[]",
-        "payloadType": "json",
-        "x": 918,
-        "y": 1092,
-        "wires": [
-            [
-                "99ffc02f.7bb77"
-            ]
-        ]
-    },
-    {
-        "id": "a508560f.9d9228",
-        "type": "ui_text",
-        "z": "b7f67da0.fbf1",
-        "group": "1d61b1b5.3ea93e",
-        "order": 6,
-        "width": 0,
-        "height": 0,
-        "name": "",
-        "label": "{{msg.topic}}",
-        "format": "{{msg.payload}} kWh",
-        "layout": "row-left",
-        "x": 1065,
-        "y": 1225,
-        "wires": []
-    },
-    {
-        "id": "b7aacf55.4c083",
-        "type": "ui_text",
-        "z": "b7f67da0.fbf1",
-        "group": "1d61b1b5.3ea93e",
-        "order": 7,
-        "width": 0,
-        "height": 0,
-        "name": "",
-        "label": "{{msg.topic}}",
-        "format": "{{msg.payload}} kWh",
-        "layout": "row-left",
-        "x": 1065,
-        "y": 1183,
-        "wires": []
-    },
-    {
         "id": "116b9a89.73baf5",
         "type": "ui_ui_control",
         "z": "b7f67da0.fbf1",
@@ -2798,88 +2643,9 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 277,
-        "y": 1134,
+        "x": 520,
+        "y": 1120,
         "wires": [
-            [
-                "1803ad9d.9710a2"
-            ]
-        ]
-    },
-    {
-        "id": "1803ad9d.9710a2",
-        "type": "delay",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "pauseType": "rate",
-        "timeout": "5",
-        "timeoutUnits": "seconds",
-        "rate": "1",
-        "nbRateUnits": "60",
-        "rateUnits": "second",
-        "randomFirst": "1",
-        "randomLast": "5",
-        "randomUnits": "seconds",
-        "drop": true,
-        "allowrate": false,
-        "outputs": 1,
-        "x": 437,
-        "y": 1134,
-        "wires": [
-            [
-                "6b8355d0.18512c"
-            ]
-        ]
-    },
-    {
-        "id": "8b79bac6.370258",
-        "type": "subflow:c191a5d.5d76258",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "env": [
-            {
-                "name": "Name",
-                "value": "home",
-                "type": "str"
-            },
-            {
-                "name": "Function",
-                "value": "lat",
-                "type": "str"
-            }
-        ],
-        "x": 1133,
-        "y": 525,
-        "wires": [
-            [
-                "24df5e7e.26cf62"
-            ],
-            []
-        ]
-    },
-    {
-        "id": "3118479a.5faed8",
-        "type": "subflow:c191a5d.5d76258",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "env": [
-            {
-                "name": "Name",
-                "value": "home",
-                "type": "str"
-            },
-            {
-                "name": "Function",
-                "value": "lon",
-                "type": "str"
-            }
-        ],
-        "x": 1133,
-        "y": 574,
-        "wires": [
-            [
-                "f0ecc454.9aff08"
-            ],
             []
         ]
     },
@@ -2905,6 +2671,9 @@
         "func": "var timeSaved = context.get('time')||(Date.now()-1000);\nvar time = Date.now();\nif(msg.name==\"Inställningar\") {\n    if(time>timeSaved) {\n        context.set('time',(time+30000));\n        return msg;\n    }\n}",
         "outputs": 1,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 434,
         "y": 546,
         "wires": [
@@ -3419,6 +3188,9 @@
         "func": "var data = global.get('data');\nlet icons = {\n    \"\":\"fa-bars\",\n    \"°C\":\"fa-thermometer-three-quarters\",\n    \"A\":\"fa-flash\",\n    \"Hz\":\"fa-bar-chart\",\n    \"min\":\"fa-clock-o\",\n    \"h\":\"fa-clock-o\",\n    \"m\":\"fa-clock-o\",\n    \"kWh\":\"fa-area-chart\",\n    \"W\":\"fa-flash\",\n    \"l/m\":\"fa-leaf\",\n    \"%RH\":\"fa-cloud\",\n    \"%\":\"fa-percent\"\n}\nvar config = msg.payload;\nif(config===undefined) return;\n\nlet time = Date.now();\nif(data===undefined) return;\nvar outRegister = [];\nfor( var n = 0; n < config.registers.length; n++){\n    for( var i = 0; i < data.length; i++){\n        if(config.registers[n]==data[i].register) {\n            outRegister[n] = {};\n            outRegister[n].title = `${data[i].register}, ${data[i].titel}`;\n            outRegister[n].description = `${data[i].data} ${data[i].unit}`;\n            outRegister[n].register = data[i].register;\n            outRegister[n].icon_name = icons[data[i].unit];\n            outRegister[n].isChecked = data[i].isChecked;\n            if(data[i].register==\"45001\") outRegister[n].icon_name = \"fa-warning\";\n            if(data[i].register==\"10001\") outRegister[n].icon_name = \"fa-warning\";\n        }\n    }\n    \n}\noutRegister.sort((a, b) => (a.register > b.register) ? 1 : -1)\nif(outRegister!==undefined && outRegister!==[]) {\n    node.send({payload:outRegister});\n}\n",
         "outputs": 1,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 421,
         "y": 1624,
         "wires": [
@@ -3453,6 +3225,9 @@
         "func": "var data = global.get('data');\nvar time = Date.now();\nif(data===undefined) return;\nif(msg.payload.isChecked!==undefined) {\n        let index = data.findIndex(n => n.register == msg.payload.register);\n    if(index!==-1) {\n        data[index].isChecked = msg.payload.isChecked;\n        global.set('data',data);\n    } else {\n        \n    }\n} else {\n    for( var i = 0; i < data.length; i++){\n        if(data[i].isChecked===true) {\n            if(data[i].raw_data>-3276) {\n                node.send({topic:data[i].titel,payload:data[i].raw_data,timestamp:time});\n            }\n        }\n    }\n}",
         "outputs": 1,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 777,
         "y": 1680,
         "wires": [
@@ -3954,8 +3729,8 @@
                 "type": "str"
             }
         ],
-        "x": 1266,
-        "y": 399,
+        "x": 1270,
+        "y": 400,
         "wires": [
             [
                 "a4e3fd6e.1230d"
@@ -3977,6 +3752,7 @@
         "passthru": false,
         "decouple": "true",
         "topic": "readonly",
+        "topicType": "str",
         "style": "",
         "onvalue": "true",
         "onvalueType": "bool",
@@ -3986,6 +3762,8 @@
         "offvalueType": "bool",
         "officon": "",
         "offcolor": "",
+        "animate": true,
+        "className": "",
         "x": 1057,
         "y": 399,
         "wires": [
@@ -4476,9 +4254,11 @@
         "qos": "2",
         "datatype": "auto",
         "broker": "d7f6b34d.d13d6",
+        "nl": false,
+        "rap": false,
         "inputs": 0,
-        "x": 911,
-        "y": 462,
+        "x": 1650,
+        "y": 280,
         "wires": [
             [
                 "274b71aa.648abe"
@@ -4496,8 +4276,8 @@
         "tostatus": false,
         "complete": "payload",
         "targetType": "msg",
-        "x": 1059,
-        "y": 462,
+        "x": 1870,
+        "y": 260,
         "wires": []
     },
     {
@@ -4519,18 +4299,6 @@
                 "8626d815.9571a8",
                 "ae2fe9c8.8c98d8"
             ]
-        ]
-    },
-    {
-        "id": "bbeace10.c8e3d",
-        "type": "ui_ui_control",
-        "z": "b7f67da0.fbf1",
-        "name": "Disable View",
-        "events": "all",
-        "x": 1204,
-        "y": 1204,
-        "wires": [
-            []
         ]
     },
     {
@@ -4589,10 +4357,11 @@
         "type": "exec",
         "z": "b7f67da0.fbf1",
         "command": "",
-        "addpay": true,
+        "addpay": "payload",
         "append": "",
         "useSpawn": "true",
         "timer": "",
+        "winHide": false,
         "oldrc": false,
         "name": "",
         "x": 974,
@@ -4636,6 +4405,9 @@
         "func": "var data = global.get('cmdLog')||[];\nlet time = Date.now();\nlet da = msg.payload//.replace('\\n','<br>')\nnode.send({payload:da});\n/*\ndata.unshift([da]);\nglobal.set('cmdLog',data);\nif(da!==undefined && da!==[]) {\n    node.send({payload:data});\n}*/",
         "outputs": 1,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 1128,
         "y": 119,
         "wires": [
@@ -4841,6 +4613,7 @@
         "append": "",
         "useSpawn": "false",
         "timer": "",
+        "winHide": false,
         "oldrc": false,
         "name": "",
         "x": 645,
@@ -4962,6 +4735,8 @@
         "outputs": 0,
         "ok": "OK",
         "cancel": "",
+        "raw": false,
+        "className": "",
         "topic": "",
         "name": "",
         "x": 1245,
@@ -5159,90 +4934,6 @@
             [
                 "9a132183.4d71"
             ]
-        ]
-    },
-    {
-        "id": "ba1e9bfe.f81a78",
-        "type": "function",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "func": "let len = msg.payload.length;\nif(len>8) {\n    msg.payload = msg.payload.slice(0, 8)\n}\nif(msg.payload.includes(',')) {\n    msg.payload = msg.payload.replace(',','.');\n}\nreturn msg;",
-        "outputs": 1,
-        "noerr": 0,
-        "x": 967,
-        "y": 525,
-        "wires": [
-            [
-                "8b79bac6.370258"
-            ]
-        ]
-    },
-    {
-        "id": "18984de6.08fc72",
-        "type": "function",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "func": "let len = msg.payload.length;\nif(len>8) {\n    msg.payload = msg.payload.slice(0, 8)\n}\nif(msg.payload.includes(',')) {\n    msg.payload = msg.payload.replace(',','.');\n}\nreturn msg;",
-        "outputs": 1,
-        "noerr": 0,
-        "x": 967,
-        "y": 574,
-        "wires": [
-            [
-                "3118479a.5faed8"
-            ]
-        ]
-    },
-    {
-        "id": "655c24ec.f9bbdc",
-        "type": "ui_text_input",
-        "z": "b7f67da0.fbf1",
-        "name": "Fastighetens storlek",
-        "label": "{{msg.label}}",
-        "tooltip": "",
-        "group": "a8bf2b6e.6abc18",
-        "order": 5,
-        "width": 0,
-        "height": 0,
-        "passthru": false,
-        "mode": "number",
-        "delay": "0",
-        "topic": "size",
-        "sendOnBlur": true,
-        "className": "",
-        "topicType": "str",
-        "x": 1540,
-        "y": 700,
-        "wires": [
-            [
-                "6de034de.5247fc"
-            ]
-        ]
-    },
-    {
-        "id": "6de034de.5247fc",
-        "type": "subflow:c191a5d.5d76258",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "env": [
-            {
-                "name": "Name",
-                "value": "home",
-                "type": "str"
-            },
-            {
-                "name": "Function",
-                "value": "size",
-                "type": "str"
-            }
-        ],
-        "x": 1670,
-        "y": 740,
-        "wires": [
-            [
-                "d2d81f6.b578ce"
-            ],
-            []
         ]
     },
     {
@@ -6209,6 +5900,7 @@
         "label": "{{msg.label}}",
         "format": "",
         "layout": "row-left",
+        "className": "",
         "x": 1186,
         "y": 1785,
         "wires": []
@@ -6727,46 +6419,6 @@
         ]
     },
     {
-        "id": "24df5e7e.26cf62",
-        "type": "subflow:f947788.96a2488",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "env": [
-            {
-                "name": "Name",
-                "value": "lat",
-                "type": "str"
-            }
-        ],
-        "x": 760,
-        "y": 440,
-        "wires": [
-            [
-                "c559c6e7.c4b388"
-            ]
-        ]
-    },
-    {
-        "id": "f0ecc454.9aff08",
-        "type": "subflow:f947788.96a2488",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "env": [
-            {
-                "name": "Name",
-                "value": "lon",
-                "type": "str"
-            }
-        ],
-        "x": 654,
-        "y": 546,
-        "wires": [
-            [
-                "3698a0bc.b86fc"
-            ]
-        ]
-    },
-    {
         "id": "2ba47fa0.3a966",
         "type": "subflow:f947788.96a2488",
         "z": "b7f67da0.fbf1",
@@ -6805,98 +6457,6 @@
                 "9414a4e7.3d88c8"
             ]
         ]
-    },
-    {
-        "id": "d2d81f6.b578ce",
-        "type": "subflow:f947788.96a2488",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "env": [
-            {
-                "name": "Name",
-                "value": "home_size",
-                "type": "str"
-            }
-        ],
-        "x": 1500,
-        "y": 880,
-        "wires": [
-            [
-                "655c24ec.f9bbdc"
-            ]
-        ]
-    },
-    {
-        "id": "ae840e39.79e8e",
-        "type": "ui_text",
-        "z": "b7f67da0.fbf1",
-        "group": "a8bf2b6e.6abc18",
-        "order": 1,
-        "width": "12",
-        "height": "3",
-        "name": "Startsida info 2",
-        "label": "{{msg.label}}",
-        "format": "",
-        "layout": "row-left",
-        "x": 1325,
-        "y": 70,
-        "wires": []
-    },
-    {
-        "id": "dcdbedd1.ab06a",
-        "type": "subflow:f947788.96a2488",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "env": [
-            {
-                "name": "Name",
-                "value": "start_info",
-                "type": "str"
-            }
-        ],
-        "x": 1144,
-        "y": 70,
-        "wires": [
-            [
-                "ae840e39.79e8e"
-            ]
-        ]
-    },
-    {
-        "id": "8516c39f.d8ebe",
-        "type": "subflow:f947788.96a2488",
-        "z": "b7f67da0.fbf1",
-        "name": "",
-        "env": [
-            {
-                "name": "Name",
-                "value": "cpr_info",
-                "type": "str"
-            }
-        ],
-        "x": 1088,
-        "y": 1050,
-        "wires": [
-            [
-                "9cdefbbf.f141f8"
-            ]
-        ]
-    },
-    {
-        "id": "9cdefbbf.f141f8",
-        "type": "ui_text",
-        "z": "b7f67da0.fbf1",
-        "group": "1d61b1b5.3ea93e",
-        "order": 1,
-        "width": "12",
-        "height": "3",
-        "name": "Kompressorförbrukning",
-        "label": "{{msg.label}}",
-        "format": "",
-        "layout": "row-left",
-        "x": 1299,
-        "y": 1050,
-        "wires": []
     },
     {
         "id": "5f36060d.523928",
@@ -7126,6 +6686,7 @@
         "randomLast": "5",
         "randomUnits": "seconds",
         "drop": true,
+        "allowrate": false,
         "outputs": 1,
         "x": 248,
         "y": 1204,
@@ -7282,7 +6843,7 @@
         "type": "ui_button",
         "z": "b7f67da0.fbf1",
         "name": "",
-        "group": "a8bf2b6e.6abc18",
+        "group": "da1887c7.ca0d38",
         "order": 6,
         "width": 0,
         "height": 0,
@@ -7306,11 +6867,452 @@
         ]
     },
     {
+        "id": "f10210ade6597a3c",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "e9df3293dd1a3b3c",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Utomhustemperatur",
+        "label": "{{msg.label}}",
+        "format": "{{msg.payload}} ºC",
+        "layout": "row-spread",
+        "className": "",
+        "x": 1940,
+        "y": 1360,
+        "wires": []
+    },
+    {
+        "id": "ec07bc2024416b9f",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "e9df3293dd1a3b3c",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Gradminuter",
+        "label": "{{msg.label}}",
+        "format": "{{msg.payload}} ºM",
+        "layout": "row-spread",
+        "className": "",
+        "x": 1931,
+        "y": 1311,
+        "wires": []
+    },
+    {
+        "id": "c362512e45e6274b",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "e9df3293dd1a3b3c",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "Senast uppdaterad",
+        "label": "{{msg.label}}",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 1973,
+        "y": 1423,
+        "wires": []
+    },
+    {
+        "id": "07d6ab986d275ae3",
+        "type": "function",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "func": "function getFormattedDate() {\n    var date = new Date();\n\n    var month = date.getMonth() + 1;\n    var day = date.getDate();\n    var hour = date.getHours();\n    var min = date.getMinutes();\n    var sec = date.getSeconds();\n\n    month = (month < 10 ? \"0\" : \"\") + month;\n    day = (day < 10 ? \"0\" : \"\") + day;\n    hour = (hour < 10 ? \"0\" : \"\") + hour;\n    min = (min < 10 ? \"0\" : \"\") + min;\n    sec = (sec < 10 ? \"0\" : \"\") + sec;\n\n    var str = hour + \":\" + min + \":\" + sec;\n\n    /*alert(str);*/\n\n    return str;\n}\nmsg.payload = getFormattedDate();\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1580,
+        "y": 1420,
+        "wires": [
+            [
+                "eb257db442fd1719"
+            ]
+        ]
+    },
+    {
+        "id": "3f2d59a7db5a512a",
+        "type": "nibe-input",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "dM",
+        "add": false,
+        "x": 1422,
+        "y": 1311,
+        "wires": [
+            [
+                "b715e529170e8092"
+            ],
+            [
+                "07d6ab986d275ae3"
+            ]
+        ]
+    },
+    {
+        "id": "224b8360df28be5d",
+        "type": "nibe-input",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "outside",
+        "add": false,
+        "x": 1422,
+        "y": 1360,
+        "wires": [
+            [
+                "86963fe4413b9b19"
+            ],
+            [
+                "07d6ab986d275ae3"
+            ]
+        ]
+    },
+    {
+        "id": "b715e529170e8092",
+        "type": "subflow:f947788.96a2488",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "env": [
+            {
+                "name": "Name",
+                "value": "indoor_data_dm",
+                "type": "str"
+            }
+        ],
+        "x": 1774,
+        "y": 1311,
+        "wires": [
+            [
+                "ec07bc2024416b9f"
+            ]
+        ]
+    },
+    {
+        "id": "86963fe4413b9b19",
+        "type": "subflow:f947788.96a2488",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "env": [
+            {
+                "name": "Name",
+                "value": "indoor_outside",
+                "type": "str"
+            }
+        ],
+        "x": 1733,
+        "y": 1360,
+        "wires": [
+            [
+                "f10210ade6597a3c"
+            ]
+        ]
+    },
+    {
+        "id": "eb257db442fd1719",
+        "type": "subflow:f947788.96a2488",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "env": [
+            {
+                "name": "Name",
+                "value": "last_updated",
+                "type": "str"
+            }
+        ],
+        "x": 1789,
+        "y": 1423,
+        "wires": [
+            [
+                "c362512e45e6274b"
+            ]
+        ]
+    },
+    {
+        "id": "d0aad126ee137706",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "a2cfe148.70708",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Inomhustemperatur S1",
+        "label": "{{msg.label}}",
+        "format": "{{msg.payload}} ºC",
+        "layout": "row-spread",
+        "className": "",
+        "x": 2480,
+        "y": 2140,
+        "wires": []
+    },
+    {
+        "id": "ca0ffdfbe93d8639",
+        "type": "switch",
+        "z": "b7f67da0.fbf1",
+        "name": "Data",
+        "property": "topic",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "Inomhustemperatur",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "Avvikelse",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "Kurvjustering",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 3,
+        "x": 1930,
+        "y": 2180,
+        "wires": [
+            [
+                "4d32e56fda591f5e"
+            ],
+            [
+                "0202b5968d317949"
+            ],
+            [
+                "111218cce178421a"
+            ]
+        ]
+    },
+    {
+        "id": "0202b5968d317949",
+        "type": "range",
+        "z": "b7f67da0.fbf1",
+        "minin": "1",
+        "maxin": "2",
+        "minout": "0",
+        "maxout": "100",
+        "action": "scale",
+        "round": true,
+        "property": "payload",
+        "name": "",
+        "x": 2100,
+        "y": 2180,
+        "wires": [
+            [
+                "b07673984bc92865"
+            ]
+        ]
+    },
+    {
+        "id": "4d32e56fda591f5e",
+        "type": "subflow:f947788.96a2488",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "env": [
+            {
+                "name": "Name",
+                "value": "indoor_temp",
+                "type": "str"
+            }
+        ],
+        "x": 2240,
+        "y": 2140,
+        "wires": [
+            [
+                "d0aad126ee137706"
+            ]
+        ]
+    },
+    {
+        "id": "111218cce178421a",
+        "type": "subflow:f947788.96a2488",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "env": [
+            {
+                "name": "Name",
+                "value": "indoor_curveadjust",
+                "type": "str"
+            }
+        ],
+        "x": 2180,
+        "y": 2220,
+        "wires": [
+            [
+                "bc51c19b5e1f1160"
+            ]
+        ]
+    },
+    {
+        "id": "b07673984bc92865",
+        "type": "subflow:f947788.96a2488",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "env": [
+            {
+                "name": "Name",
+                "value": "indoor_diff",
+                "type": "str"
+            }
+        ],
+        "x": 2260,
+        "y": 2180,
+        "wires": [
+            [
+                "02350fddc714bfd9"
+            ]
+        ]
+    },
+    {
+        "id": "bc51c19b5e1f1160",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "2aec60187e60158d",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "name": "Kurvjustering",
+        "label": "{{msg.label}}",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 2410,
+        "y": 2220,
+        "wires": []
+    },
+    {
+        "id": "02350fddc714bfd9",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "2aec60187e60158d",
+        "order": 4,
+        "width": "0",
+        "height": "0",
+        "name": "Avvikelse",
+        "label": "{{msg.label}}",
+        "format": "{{msg.payload}} %",
+        "layout": "row-spread",
+        "className": "",
+        "x": 2460,
+        "y": 2180,
+        "wires": []
+    },
+    {
+        "id": "aa106f73d34bc228",
+        "type": "debug",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2370,
+        "y": 1900,
+        "wires": []
+    },
+    {
+        "id": "5664f9cd68465846",
+        "type": "nibe-input",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "40025",
+        "add": false,
+        "x": 1790,
+        "y": 2000,
+        "wires": [
+            [
+                "ca0ffdfbe93d8639"
+            ],
+            [
+                "aa106f73d34bc228"
+            ]
+        ],
+        "info": "40025, BT20 Exhaust air temp. 1\r\n40022, EB100-EP14-BT17 Suction"
+    },
+    {
+        "id": "a0d143cb5f020a7e",
+        "type": "ui_button",
+        "z": "b7f67da0.fbf1",
+        "name": "",
+        "group": "fe94277c.dcd118",
+        "order": 11,
+        "width": 6,
+        "height": 1,
+        "passthru": false,
+        "label": "Tvinga skrivläge",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "true",
+        "payloadType": "bool",
+        "topic": "",
+        "topicType": "str",
+        "x": 1500,
+        "y": 2920,
+        "wires": [
+            [
+                "854e5a1e740a4949"
+            ]
+        ]
+    },
+    {
+        "id": "854e5a1e740a4949",
+        "type": "exec",
+        "z": "b7f67da0.fbf1",
+        "command": "sudo mount -o remount,rw /",
+        "addpay": false,
+        "append": "",
+        "useSpawn": "false",
+        "timer": "",
+        "winHide": false,
+        "oldrc": false,
+        "name": "",
+        "x": 1743,
+        "y": 2920,
+        "wires": [
+            [],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "72f013fa695340e1",
+        "type": "nibe-indoor",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "",
+        "system": "s1",
+        "adjust": "-1",
+        "x": 1700,
+        "y": 2140,
+        "wires": [
+            [
+                "ca0ffdfbe93d8639"
+            ],
+            [
+                "aa106f73d34bc228"
+            ]
+        ]
+    },
+    {
         "id": "f2a8da0c.23d4c8",
         "type": "ui_text_input",
         "z": "e1790e01.0f346",
         "name": "Serieport",
-        "label": "{{msg.label}}",
+        "label": "{{msg.label}} (standard: /dev/ttyAMA0)",
         "tooltip": "",
         "group": "fe94277c.dcd118",
         "order": 7,
@@ -7323,8 +7325,8 @@
         "sendOnBlur": true,
         "className": "",
         "topicType": "str",
-        "x": 718,
-        "y": 462,
+        "x": 720,
+        "y": 460,
         "wires": [
             [
                 "23c0a228.93272e"
@@ -7651,8 +7653,8 @@
                 "type": "str"
             }
         ],
-        "x": 272,
-        "y": 462,
+        "x": 230,
+        "y": 460,
         "wires": [
             [],
             [
@@ -7776,7 +7778,9 @@
         "format": "<p>\n    Här går det att köra enkla SSH kommandon på NibePi.<br>\n</p>",
         "storeOutMessages": true,
         "fwdInMessages": true,
+        "resendOnRefresh": false,
         "templateScope": "local",
+        "className": "",
         "x": 742,
         "y": 259,
         "wires": [
@@ -7948,6 +7952,15 @@
         "type": "inject",
         "z": "df0dd648.98daa8",
         "name": "Starta",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
         "repeat": "",
         "crontab": "",
         "once": false,
@@ -8785,6 +8798,7 @@
         "append": "",
         "useSpawn": "false",
         "timer": "",
+        "winHide": false,
         "oldrc": false,
         "name": "",
         "x": 414,
@@ -10142,7 +10156,7 @@
         "min": "5",
         "max": "30",
         "step": "0.5",
-        "x": 832,
+        "x": 810,
         "y": 280,
         "wires": [
             [
@@ -10236,8 +10250,8 @@
         "z": "358baec9.c8b902",
         "name": "",
         "events": "all",
-        "x": 102,
-        "y": 301,
+        "x": 60,
+        "y": 400,
         "wires": [
             [
                 "a3bbe686.2f1518"
@@ -10252,8 +10266,11 @@
         "func": "var timeSaved = context.get('time')||(Date.now()-1000);\nvar time = Date.now();\nif(msg.name==\"Inomhusreglering\") {\n    if(time>timeSaved) {\n        context.set('time',(time+30000));\n        return msg;\n    }\n}",
         "outputs": 1,
         "noerr": 0,
-        "x": 272,
-        "y": 301,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 230,
+        "y": 360,
         "wires": [
             [
                 "d6176cc8.3e0d3",
@@ -10326,8 +10343,9 @@
         "z": "358baec9.c8b902",
         "server": "844659a2.8d8508",
         "name": "Config",
-        "x": 134,
-        "y": 546,
+        "add": false,
+        "x": 1490,
+        "y": 820,
         "wires": [
             [
                 "dff05253.9f618"
@@ -10343,8 +10361,11 @@
         "func": "let config = msg.payload;\nlet lang = config.system.language;\nif(lang===undefined) lang = \"SE\";\nlet translate = global.get('translate');\nif(translate===undefined) return;\nvar sensors = msg.payload.home.inside_sensors||[];\nvar output = [\"Ingen\"];\nfor (const arr of sensors) {\n    output.push(arr.name)\n}\nif(output!==undefined && output!==[]) {\n    node.send({options:output,label:translate.dash.indoor_sensor_label[lang]});\n    if(msg.payload.indoor!==undefined) {\n        node.send({payload:msg.payload.indoor.sensor_s1,label:translate.dash.indoor_sensor_label[lang]})\n    }\n    \n}\n",
         "outputs": 1,
         "noerr": 0,
-        "x": 428,
-        "y": 546,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1700,
+        "y": 740,
         "wires": [
             [
                 "f421e95f.a41718"
@@ -10364,6 +10385,7 @@
         "width": "0",
         "height": "0",
         "passthru": false,
+        "multiple": false,
         "options": [
             {
                 "label": "",
@@ -10373,8 +10395,10 @@
         ],
         "payload": "",
         "topic": "indoor/sensor",
-        "x": 636,
-        "y": 546,
+        "topicType": "str",
+        "className": "",
+        "x": 1570,
+        "y": 660,
         "wires": [
             [
                 "fdd4d594.2498b8"
@@ -10388,9 +10412,9 @@
         "server": "844659a2.8d8508",
         "name": "",
         "system": "s1",
-        "adjust": "0.5",
-        "x": 864,
-        "y": 497,
+        "adjust": "-1",
+        "x": 1760,
+        "y": 540,
         "wires": [
             [
                 "7c62f68b.7e53a8"
@@ -10418,8 +10442,8 @@
         "payload": "true",
         "payloadType": "bool",
         "topic": "update",
-        "x": 661,
-        "y": 490,
+        "x": 900,
+        "y": 520,
         "wires": [
             [
                 "fdd4d594.2498b8"
@@ -10440,6 +10464,7 @@
         "passthru": false,
         "decouple": "true",
         "topic": "dm_reset_enable",
+        "topicType": "str",
         "style": "",
         "onvalue": "true",
         "onvalueType": "bool",
@@ -10449,6 +10474,8 @@
         "offvalueType": "bool",
         "officon": "",
         "offcolor": "",
+        "animate": true,
+        "className": "",
         "x": 333,
         "y": 1512,
         "wires": [
@@ -10485,22 +10512,6 @@
         ]
     },
     {
-        "id": "5e1062d0.a33cbc",
-        "type": "ui_text",
-        "z": "358baec9.c8b902",
-        "group": "a2cfe148.70708",
-        "order": 3,
-        "width": 0,
-        "height": 0,
-        "name": "Inomhustemperatur S1",
-        "label": "{{msg.label}}",
-        "format": "{{msg.payload}} ºC",
-        "layout": "row-spread",
-        "x": 1206,
-        "y": 217,
-        "wires": []
-    },
-    {
         "id": "7c62f68b.7e53a8",
         "type": "switch",
         "z": "358baec9.c8b902",
@@ -10527,8 +10538,8 @@
         "checkall": "true",
         "repair": false,
         "outputs": 3,
-        "x": 1065,
-        "y": 490,
+        "x": 1990,
+        "y": 640,
         "wires": [
             [
                 "c23e2c09.d88a6"
@@ -10553,6 +10564,7 @@
         "label": "{{msg.label}}",
         "format": "{{msg.payload}} ºC",
         "layout": "row-spread",
+        "className": "",
         "x": 1241,
         "y": 854,
         "wires": []
@@ -10602,6 +10614,7 @@
         "label": "{{msg.label}}",
         "format": "{{msg.payload}}",
         "layout": "row-spread",
+        "className": "",
         "x": 1294,
         "y": 917,
         "wires": []
@@ -10611,9 +10624,12 @@
         "type": "function",
         "z": "358baec9.c8b902",
         "name": "",
-        "func": "msg.payload = getFormattedDate(msg.raw.timestamp);\nreturn msg;\nfunction getFormattedDate() {\n    var date = new Date();\n\n    var month = date.getMonth() + 1;\n    var day = date.getDate();\n    var hour = date.getHours();\n    var min = date.getMinutes();\n    var sec = date.getSeconds();\n\n    month = (month < 10 ? \"0\" : \"\") + month;\n    day = (day < 10 ? \"0\" : \"\") + day;\n    hour = (hour < 10 ? \"0\" : \"\") + hour;\n    min = (min < 10 ? \"0\" : \"\") + min;\n    sec = (sec < 10 ? \"0\" : \"\") + sec;\n\n    var str = hour + \":\" + min + \":\" + sec;\n\n    /*alert(str);*/\n\n    return str;\n}",
+        "func": "function getFormattedDate() {\n    var date = new Date();\n\n    var month = date.getMonth() + 1;\n    var day = date.getDate();\n    var hour = date.getHours();\n    var min = date.getMinutes();\n    var sec = date.getSeconds();\n\n    month = (month < 10 ? \"0\" : \"\") + month;\n    day = (day < 10 ? \"0\" : \"\") + day;\n    hour = (hour < 10 ? \"0\" : \"\") + hour;\n    min = (min < 10 ? \"0\" : \"\") + min;\n    sec = (sec < 10 ? \"0\" : \"\") + sec;\n\n    var str = hour + \":\" + min + \":\" + sec;\n\n    /*alert(str);*/\n\n    return str;\n}\nmsg.payload = getFormattedDate();\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 981,
         "y": 917,
         "wires": [
@@ -10634,8 +10650,9 @@
         "label": "{{msg.label}}",
         "format": "{{msg.payload}} %",
         "layout": "row-spread",
-        "x": 1313,
-        "y": 301,
+        "className": "",
+        "x": 2460,
+        "y": 400,
         "wires": []
     },
     {
@@ -10650,8 +10667,8 @@
         "round": true,
         "property": "payload",
         "name": "",
-        "x": 1152,
-        "y": 301,
+        "x": 2120,
+        "y": 540,
         "wires": [
             [
                 "59eddd7.b42cd24"
@@ -10670,8 +10687,9 @@
         "label": "{{msg.label}}",
         "format": "{{msg.payload}}",
         "layout": "row-spread",
-        "x": 1211,
-        "y": 259,
+        "className": "",
+        "x": 2530,
+        "y": 580,
         "wires": []
     },
     {
@@ -10687,11 +10705,14 @@
         "width": "0",
         "height": "0",
         "passthru": false,
+        "multiple": false,
         "options": [],
         "payload": "",
         "topic": "site",
-        "x": 429,
-        "y": 154,
+        "topicType": "str",
+        "className": "",
+        "x": 1100,
+        "y": 140,
         "wires": [
             [
                 "8cec67c8.150f68"
@@ -10706,8 +10727,11 @@
         "func": "let nibe = msg.inside_enable_s1;\nlet config = msg.config;\nlet lang = config.system.language;\nif(lang===undefined) lang = \"SE\";\nlet translate = global.get('translate');\nif(translate===undefined) return;\nlet nibepi = msg.config.indoor.enable_s1;\nlet options = [ {[translate.dash.indoor_options_off[lang]]:\"off\"}, {[translate.dash.indoor_options_nibe[lang]]:\"nibe\"}, {[translate.dash.indoor_options_nibepi[lang]]:\"nibepi\"} ]\nmsg.topic = \"red\";\nmsg.label = translate.dash.indoor_options_label[lang];\nnode.send({options:options,label:translate.dash.indoor_options_label[lang]});\nif(nibe===1 && (nibepi===undefined || nibepi===false)) {\n    msg.payload = \"nibe\";\n} else if(nibe===0 && nibepi===true) {\n    msg.payload = \"nibepi\";\n} else {\n    msg.payload = \"off\"\n}\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
-        "x": 246,
-        "y": 154,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 120,
         "wires": [
             [
                 "f5bfde4f.200e",
@@ -10723,8 +10747,11 @@
         "func": "let config = msg.config;\nlet topic = msg.topic;\nif(msg.payload==\"nibe\") {\n    //config.indoor.enable_s1 = false;\n    //config.indoor.sensor_s1 = undefined;\n    if(topic==\"site\") {\n        node.send([{topic:\"inside_enable_s1\",payload:1},{topic:\"indoor/enable\",payload:false},{enabled:true},{enabled:false}]);\n        node.send([null,{topic:\"indoor/sensor\",payload:undefined}])\n    } else {\n        node.send([null,null,{enabled:true},{enabled:false}]);\n    }\n    \n} else if(msg.payload==\"nibepi\") {\n    //config.indoor.enable_s1 = true;\n    if(topic==\"site\") {\n        node.send([{topic:\"inside_enable_s1\",payload:0},{topic:\"indoor/enable\",payload:true},{enabled:true},{enabled:true}]);\n    } else {\n        node.send([null,null,{enabled:true},{enabled:true}]);\n    }\n} else {\n    //config.indoor.enable_s1 = false;\n    //config.indoor.sensor_s1 = undefined;\n    if(topic==\"site\") {\n        node.send([{topic:\"inside_enable_s1\",payload:0},{topic:\"indoor/enable\",payload:false},{enabled:false},{enabled:false}]);\n        node.send([null,{topic:\"indoor/sensor\",payload:undefined}])\n    } else {\n        node.send([null,null,{enabled:false},{enabled:false}]);\n    }\n}",
         "outputs": 4,
         "noerr": 0,
-        "x": 743,
-        "y": 189,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1420,
+        "y": 300,
         "wires": [
             [
                 "f9a0b44f.224b78"
@@ -10752,8 +10779,8 @@
         "z": "358baec9.c8b902",
         "server": "844659a2.8d8508",
         "name": "Config",
-        "x": 267,
-        "y": 252,
+        "x": 250,
+        "y": 260,
         "wires": [
             [
                 "67e507d8.25dac8"
@@ -10767,8 +10794,8 @@
         "z": "358baec9.c8b902",
         "server": "844659a2.8d8508",
         "name": "Config",
-        "x": 610,
-        "y": 133,
+        "x": 1290,
+        "y": 240,
         "wires": [
             [
                 "f65e7c49.0cfac"
@@ -10782,8 +10809,8 @@
         "z": "358baec9.c8b902",
         "server": "844659a2.8d8508",
         "name": "",
-        "x": 945,
-        "y": 147,
+        "x": 1630,
+        "y": 140,
         "wires": [
             []
         ]
@@ -11188,9 +11215,12 @@
         "width": "0",
         "height": "0",
         "passthru": false,
+        "multiple": false,
         "options": [],
         "payload": "",
         "topic": "site",
+        "topicType": "str",
+        "className": "",
         "x": 436,
         "y": 987,
         "wires": [
@@ -11323,8 +11353,8 @@
         "z": "358baec9.c8b902",
         "server": "844659a2.8d8508",
         "name": "Config",
-        "x": 134,
-        "y": 504,
+        "x": 1490,
+        "y": 760,
         "wires": [
             [],
             [
@@ -11346,6 +11376,7 @@
         "passthru": false,
         "decouple": "true",
         "topic": "dm_reset_enable_stop",
+        "topicType": "str",
         "style": "",
         "onvalue": "true",
         "onvalueType": "bool",
@@ -11355,6 +11386,8 @@
         "offvalueType": "bool",
         "officon": "",
         "offcolor": "",
+        "animate": true,
+        "className": "",
         "x": 343,
         "y": 1561,
         "wires": [
@@ -11572,8 +11605,10 @@
         "tostatus": false,
         "complete": "true",
         "targetType": "full",
-        "x": 1233,
-        "y": 567,
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1950,
+        "y": 400,
         "wires": []
     },
     {
@@ -11607,6 +11642,7 @@
         "label": "{{msg.label}}",
         "format": "",
         "layout": "row-left",
+        "className": "",
         "x": 656,
         "y": 35,
         "wires": []
@@ -11699,11 +11735,11 @@
                 "type": "str"
             }
         ],
-        "x": 1005,
-        "y": 217,
+        "x": 2100,
+        "y": 200,
         "wires": [
             [
-                "5e1062d0.a33cbc"
+                "783be849205cfc8f"
             ]
         ]
     },
@@ -11719,8 +11755,8 @@
                 "type": "str"
             }
         ],
-        "x": 1033,
-        "y": 259,
+        "x": 2320,
+        "y": 640,
         "wires": [
             [
                 "c475b1a1.ae577"
@@ -11739,8 +11775,8 @@
                 "type": "str"
             }
         ],
-        "x": 1229,
-        "y": 350,
+        "x": 2260,
+        "y": 440,
         "wires": [
             [
                 "5725972f.b219a8"
@@ -11779,8 +11815,8 @@
                 "type": "str"
             }
         ],
-        "x": 522,
-        "y": 448,
+        "x": 600,
+        "y": 480,
         "wires": [
             [
                 "d68a22ce.9289d"
@@ -12219,6 +12255,42 @@
                 "98a2ba00.9574c8"
             ]
         ]
+    },
+    {
+        "id": "783be849205cfc8f",
+        "type": "ui_text",
+        "z": "358baec9.c8b902",
+        "group": "2aec60187e60158d",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Inomhustemperatur S1",
+        "label": "{{msg.label}}",
+        "format": "{{msg.payload}} ºC",
+        "layout": "row-spread",
+        "className": "",
+        "x": 2440,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "5512ad1e33644866",
+        "type": "nibe-input",
+        "z": "358baec9.c8b902",
+        "server": "844659a2.8d8508",
+        "name": "40025",
+        "add": false,
+        "x": 1770,
+        "y": 620,
+        "wires": [
+            [
+                "7c62f68b.7e53a8"
+            ],
+            [
+                "96122fbe.f0ca2"
+            ]
+        ],
+        "info": "40025, BT20 Exhaust air temp. 1\r\n40022, EB100-EP14-BT17 Suction"
     },
     {
         "id": "e5304c27.2e273",
@@ -13109,6 +13181,9 @@
         "func": "if(msg.payload.fan.filter_cleaned!==undefined) {\n    msg.payload = getFormattedDate(new Date(msg.payload.fan.filter_cleaned));\nreturn msg;\n}\n\nfunction getFormattedDate(date) {\n    var year = date.getFullYear();\n    var month = date.getMonth() + 1;\n    var day = date.getDate();\n    var hour = date.getHours();\n    var min = date.getMinutes();\n    var sec = date.getSeconds();\n\n    month = (month < 10 ? \"0\" : \"\") + month;\n    day = (day < 10 ? \"0\" : \"\") + day;\n    hour = (hour < 10 ? \"0\" : \"\") + hour;\n    min = (min < 10 ? \"0\" : \"\") + min;\n    sec = (sec < 10 ? \"0\" : \"\") + sec;\n\n    var str = year+\"-\"+month+\"-\"+day+\" \"+hour + \":\" + min;\n\n    /*alert(str);*/\n\n    return str;\n}",
         "outputs": 1,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 470,
         "y": 889,
         "wires": [
@@ -14243,8 +14318,8 @@
         "outputs": 1,
         "useDifferentColor": false,
         "className": "",
-        "x": 1370,
-        "y": 40,
+        "x": 2150,
+        "y": 140,
         "wires": [
             []
         ]
@@ -14612,8 +14687,8 @@
         "name": "",
         "system": "s2",
         "adjust": "0",
-        "x": 790,
-        "y": 777,
+        "x": 810,
+        "y": 760,
         "wires": [
             [
                 "92d4347e.266668"
@@ -15077,8 +15152,8 @@
         "format": "{{msg.payload}}",
         "layout": "row-spread",
         "className": "",
-        "x": 1119,
-        "y": 203,
+        "x": 1870,
+        "y": 300,
         "wires": []
     },
     {
@@ -15093,8 +15168,9 @@
         "label": "{{msg.label}}",
         "format": "{{msg.payload}}",
         "layout": "row-spread",
-        "x": 1255,
-        "y": 245,
+        "className": "",
+        "x": 1260,
+        "y": 240,
         "wires": []
     },
     {
@@ -15109,6 +15185,7 @@
         "label": "Nibba-fix",
         "format": "{{msg.payload}}",
         "layout": "row-spread",
+        "className": "",
         "x": 1148,
         "y": 288,
         "wires": []
@@ -15940,6 +16017,7 @@
         "passthru": false,
         "decouple": "true",
         "topic": "price/enable_temp",
+        "topicType": "str",
         "style": "",
         "onvalue": "true",
         "onvalueType": "bool",
@@ -15949,6 +16027,8 @@
         "offvalueType": "bool",
         "officon": "",
         "offcolor": "",
+        "animate": true,
+        "className": "",
         "x": 1830,
         "y": 200,
         "wires": [
@@ -16429,6 +16509,7 @@
         "label": "{{msg.label}}",
         "format": "",
         "layout": "row-spread",
+        "className": "",
         "x": 1873,
         "y": 40,
         "wires": []
@@ -16449,7 +16530,8 @@
         "y": 154,
         "wires": [
             [
-                "523b61b1.02fb1"
+                "523b61b1.02fb1",
+                "f9e84ffca1a93422"
             ]
         ]
     },
@@ -16469,7 +16551,8 @@
         "y": 245,
         "wires": [
             [
-                "800a0005.55ffc"
+                "800a0005.55ffc",
+                "1f3cf8fc03cff031"
             ]
         ]
     },
@@ -16536,8 +16619,8 @@
                 "type": "str"
             }
         ],
-        "x": 1214,
-        "y": 413,
+        "x": 1200,
+        "y": 420,
         "wires": [
             [
                 "2b3f98b9.ca5488"
@@ -16556,6 +16639,7 @@
         "label": "{{msg.label}}",
         "format": "",
         "layout": "row-spread",
+        "className": "",
         "x": 1427,
         "y": 413,
         "wires": []
@@ -16709,6 +16793,7 @@
         "label": "{{msg.label}}",
         "format": "",
         "layout": "row-spread",
+        "className": "",
         "x": 1804,
         "y": 518,
         "wires": []
@@ -16845,8 +16930,8 @@
                 "type": "str"
             }
         ],
-        "x": 1571,
-        "y": 560,
+        "x": 2100,
+        "y": 540,
         "wires": [
             [
                 "11ed4b46.e82ea5"
@@ -16865,8 +16950,9 @@
         "label": "{{msg.label}}",
         "format": "",
         "layout": "row-spread",
-        "x": 1774,
-        "y": 560,
+        "className": "",
+        "x": 2303,
+        "y": 540,
         "wires": []
     },
     {
@@ -17738,11 +17824,12 @@
         "checkall": "true",
         "repair": false,
         "outputs": 2,
-        "x": 1200,
-        "y": 100,
+        "x": 1270,
+        "y": 140,
         "wires": [
             [
-                "9179d381.0be36"
+                "9179d381.0be36",
+                "1ca677f9e1a2864b"
             ],
             [
                 "5b4973be.2a296c"
@@ -18612,6 +18699,84 @@
             [
                 "6ef62477e61b8c5e"
             ]
+        ]
+    },
+    {
+        "id": "f9e84ffca1a93422",
+        "type": "ui_text",
+        "z": "960078e.e3e6d88",
+        "group": "0b37f7a50234d254",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Nuvarande elpris",
+        "label": "{{msg.label}}",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 1870,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "1f3cf8fc03cff031",
+        "type": "ui_text",
+        "z": "960078e.e3e6d88",
+        "group": "0b37f7a50234d254",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Nuvarande Elprisnivå",
+        "label": "{{msg.label}}",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 1220,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "1ca677f9e1a2864b",
+        "type": "ui_chart",
+        "z": "960078e.e3e6d88",
+        "name": "Elprisreglering S1",
+        "group": "0b37f7a50234d254",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "dd HH:mm",
+        "interpolate": "step",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "48",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 2170,
+        "y": 400,
+        "wires": [
+            []
         ]
     },
     {
@@ -20321,7 +20486,7 @@
         "z": "65e6bc5.05f2644",
         "name": "",
         "events": "all",
-        "x": 333,
+        "x": 340,
         "y": 700,
         "wires": [
             [
@@ -20334,7 +20499,8 @@
                 "82a3ab6e.f68b98",
                 "74dba304.b28b2c",
                 "1ad79da9.daa052",
-                "326e9c2d.201cd4"
+                "326e9c2d.201cd4",
+                "87a61d1f3ca124ea"
             ]
         ]
     },
@@ -20440,9 +20606,11 @@
         "passthru": false,
         "outs": "end",
         "topic": "time",
+        "topicType": "str",
         "min": 0,
-        "max": "72",
+        "max": "144",
         "step": 1,
+        "className": "",
         "x": 217,
         "y": 504,
         "wires": [
@@ -20473,7 +20641,7 @@
         "type": "ui_chart",
         "z": "65e6bc5.05f2644",
         "name": "Värmeinformation",
-        "group": "a8bf2b6e.6abc18",
+        "group": "da1887c7.ca0d38",
         "order": 6,
         "width": 0,
         "height": 0,
@@ -20506,8 +20674,8 @@
         "outputs": 1,
         "useDifferentColor": false,
         "className": "",
-        "x": 979,
-        "y": 616,
+        "x": 1210,
+        "y": 580,
         "wires": [
             []
         ]
@@ -20519,16 +20687,18 @@
         "name": "Tid",
         "label": "{{msg.label}}",
         "tooltip": "",
-        "group": "a8bf2b6e.6abc18",
+        "group": "da1887c7.ca0d38",
         "order": 7,
         "width": 0,
         "height": 0,
         "passthru": false,
         "outs": "end",
         "topic": "time",
+        "topicType": "str",
         "min": 0,
-        "max": "72",
+        "max": "144",
         "step": 1,
+        "className": "",
         "x": 246,
         "y": 623,
         "wires": [
@@ -20607,6 +20777,7 @@
         "removeOlderUnit": "3600",
         "cutout": 0,
         "useOneColor": false,
+        "useUTC": false,
         "colors": [
             "#1f77b4",
             "#aec7e8",
@@ -20619,6 +20790,8 @@
             "#c5b0d5"
         ],
         "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
         "x": 842,
         "y": 763,
         "wires": [
@@ -20683,9 +20856,11 @@
         "passthru": false,
         "outs": "end",
         "topic": "time",
+        "topicType": "str",
         "min": 0,
-        "max": "72",
+        "max": "144",
         "step": 1,
+        "className": "",
         "x": 246,
         "y": 763,
         "wires": [
@@ -20744,9 +20919,11 @@
         "passthru": false,
         "outs": "end",
         "topic": "time",
+        "topicType": "str",
         "min": 0,
-        "max": "72",
+        "max": "144",
         "step": 1,
+        "className": "",
         "x": 246,
         "y": 896,
         "wires": [
@@ -20778,6 +20955,7 @@
         "removeOlderUnit": "3600",
         "cutout": 0,
         "useOneColor": false,
+        "useUTC": false,
         "colors": [
             "#1f77b4",
             "#aec7e8",
@@ -20790,6 +20968,8 @@
             "#c5b0d5"
         ],
         "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
         "x": 849,
         "y": 896,
         "wires": [
@@ -20819,6 +20999,7 @@
         "removeOlderUnit": "3600",
         "cutout": 0,
         "useOneColor": false,
+        "useUTC": false,
         "colors": [
             "#1f77b4",
             "#aec7e8",
@@ -20831,6 +21012,8 @@
             "#c5b0d5"
         ],
         "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
         "x": 825,
         "y": 959,
         "wires": [
@@ -20862,6 +21045,9 @@
         "func": "var ui = msg.payload;\nvar name = msg.name;\nvar tab = \"Varmvattenreglering\";\nvar graph = msg.graph;\nvar block = context.get('block')||{};\nif(ui==\"change\") {\n    if(name==tab) {\n        block[msg.socketid] = false;\n        node.send([null,{topic:\"update\"}])\n        \n    } else {\n        block[msg.socketid] = true;\n    }\n} else if(ui==\"lost\") {\n    block[msg.socketid] = true;\n}\nif(graph!==undefined) {\n    let blocked = true;\n    for (var object in block) {\n                    if (block.hasOwnProperty(object)) {\n                        if(block[object]===false) {\n                            blocked = false;\n                        }\n                    }\n                }\n    if(blocked===false) {\n        return msg;\n    } else if(blocked===true) {\n    node.send({payload:[]});\n}\n}\n\ncontext.set('block',block);",
         "outputs": 2,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 631,
         "y": 959,
         "wires": [
@@ -20887,9 +21073,11 @@
         "passthru": false,
         "outs": "end",
         "topic": "time",
+        "topicType": "str",
         "min": 0,
-        "max": "72",
+        "max": "144",
         "step": 1,
+        "className": "",
         "x": 246,
         "y": 959,
         "wires": [
@@ -21005,9 +21193,11 @@
         "passthru": false,
         "outs": "end",
         "topic": "time",
+        "topicType": "str",
         "min": 0,
-        "max": "72",
+        "max": "144",
         "step": 1,
+        "className": "",
         "x": 253,
         "y": 819,
         "wires": [
@@ -21065,8 +21255,8 @@
         "name": "",
         "system": "s1",
         "select": "indoor_1",
-        "x": 458,
-        "y": 1022,
+        "x": 1540,
+        "y": 900,
         "wires": [
             [
                 "74dba304.b28b2c"
@@ -21082,8 +21272,11 @@
         "func": "var ui = msg.payload;\nvar name = msg.name;\nvar tab = \"Inomhusreglering\";\nvar graph = msg.graph;\nvar block = context.get('block')||{};\nif(ui==\"change\") {\n    if(name==tab) {\n        block[msg.socketid] = false;\n        node.send([null,{topic:\"update\"}])\n        \n    } else {\n        block[msg.socketid] = true;\n    }\n} else if(ui==\"lost\") {\n    block[msg.socketid] = true;\n}\nif(graph!==undefined) {\n    let blocked = true;\n    for (var object in block) {\n                    if (block.hasOwnProperty(object)) {\n                        if(block[object]===false) {\n                            blocked = false;\n                        }\n                    }\n                }\n    if(blocked===false) {\n        return msg;\n    } else if(blocked===true) {\n    node.send({payload:[]});\n}\n}\n\ncontext.set('block',block);",
         "outputs": 2,
         "noerr": 0,
-        "x": 631,
-        "y": 1022,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1520,
+        "y": 760,
         "wires": [
             [
                 "5f434aee.4ca444"
@@ -21107,11 +21300,13 @@
         "passthru": false,
         "outs": "end",
         "topic": "time",
+        "topicType": "str",
         "min": 0,
-        "max": "72",
+        "max": "144",
         "step": 1,
-        "x": 246,
-        "y": 1022,
+        "className": "",
+        "x": 1290,
+        "y": 880,
         "wires": [
             [
                 "1249eda5.8ac642"
@@ -21143,6 +21338,9 @@
         "func": "var ui = msg.payload;\nvar name = msg.name;\nvar tab = \"Inomhusreglering\";\nvar graph = msg.graph;\nvar block = context.get('block')||{};\nif(ui==\"change\") {\n    if(name==tab) {\n        block[msg.socketid] = false;\n        node.send([null,{topic:\"update\"}])\n        \n    } else {\n        block[msg.socketid] = true;\n    }\n} else if(ui==\"lost\") {\n    block[msg.socketid] = true;\n}\nif(graph!==undefined) {\n    let blocked = true;\n    for (var object in block) {\n                    if (block.hasOwnProperty(object)) {\n                        if(block[object]===false) {\n                            blocked = false;\n                        }\n                    }\n                }\n    if(blocked===false) {\n        return msg;\n    } else if(blocked===true) {\n    node.send({payload:[]});\n}\n}\n\ncontext.set('block',block);",
         "outputs": 2,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 638,
         "y": 1078,
         "wires": [
@@ -21168,9 +21366,11 @@
         "passthru": false,
         "outs": "end",
         "topic": "time",
+        "topicType": "str",
         "min": 0,
-        "max": "72",
+        "max": "144",
         "step": 1,
+        "className": "",
         "x": 253,
         "y": 1078,
         "wires": [
@@ -21202,6 +21402,7 @@
         "removeOlderUnit": "3600",
         "cutout": 0,
         "useOneColor": false,
+        "useUTC": false,
         "colors": [
             "#1f77b4",
             "#aec7e8",
@@ -21214,6 +21415,8 @@
             "#c5b0d5"
         ],
         "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
         "x": 842,
         "y": 1078,
         "wires": [
@@ -21243,6 +21446,7 @@
         "removeOlderUnit": "3600",
         "cutout": 0,
         "useOneColor": false,
+        "useUTC": false,
         "colors": [
             "#1f77b4",
             "#aec7e8",
@@ -21255,8 +21459,10 @@
             "#c5b0d5"
         ],
         "outputs": 1,
-        "x": 835,
-        "y": 1022,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1800,
+        "y": 640,
         "wires": [
             []
         ]
@@ -21296,8 +21502,8 @@
             "#c5b0d5"
         ],
         "outputs": 1,
-        "x": 842,
-        "y": 1134,
+        "x": 960,
+        "y": 1160,
         "wires": [
             []
         ]
@@ -21327,6 +21533,9 @@
         "func": "var ui = msg.payload;\nvar name = msg.name;\nvar tab = \"Automatiskt luftflöde\";\nvar graph = msg.graph;\nvar block = context.get('block')||{};\nif(ui==\"change\") {\n    if(name==tab) {\n        block[msg.socketid] = false;\n        node.send([null,{topic:\"update\"}])\n        \n    } else {\n        block[msg.socketid] = true;\n    }\n} else if(ui==\"lost\") {\n    block[msg.socketid] = true;\n}\nif(graph!==undefined) {\n    let blocked = true;\n    for (var object in block) {\n                    if (block.hasOwnProperty(object)) {\n                        if(block[object]===false) {\n                            blocked = false;\n                        }\n                    }\n                }\n    if(blocked===false) {\n        return msg;\n    } else if(blocked===true) {\n    node.send({payload:[]});\n}\n}\n\ncontext.set('block',block);",
         "outputs": 2,
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 638,
         "y": 1134,
         "wires": [
@@ -21352,9 +21561,11 @@
         "passthru": false,
         "outs": "end",
         "topic": "time",
+        "topicType": "str",
         "min": 0,
-        "max": "72",
+        "max": "144",
         "step": 1,
+        "className": "",
         "x": 253,
         "y": 1134,
         "wires": [
@@ -21427,7 +21638,8 @@
                 "a5f5926b.ba0a",
                 "a83973b3.c3d1e",
                 "41a4486e.6ac608",
-                "96e42b24.7aaa78"
+                "96e42b24.7aaa78",
+                "85d4910de87072bd"
             ]
         ]
     },
@@ -21448,6 +21660,116 @@
         "wires": [
             [
                 "e36871c4.db782"
+            ]
+        ]
+    },
+    {
+        "id": "85d4910de87072bd",
+        "type": "ui_slider",
+        "z": "65e6bc5.05f2644",
+        "name": "Tid",
+        "label": "{{msg.label}}",
+        "tooltip": "",
+        "group": "2aec60187e60158d",
+        "order": 11,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "outs": "end",
+        "topic": "time",
+        "topicType": "str",
+        "min": 0,
+        "max": "144",
+        "step": 1,
+        "className": "",
+        "x": 1370,
+        "y": 1220,
+        "wires": [
+            [
+                "53c04f9ee7d9c7b1"
+            ]
+        ]
+    },
+    {
+        "id": "cde73b2a5927e30b",
+        "type": "ui_chart",
+        "z": "65e6bc5.05f2644",
+        "name": "Inomhusreglering S1",
+        "group": "2aec60187e60158d",
+        "order": 10,
+        "width": "0",
+        "height": "0",
+        "label": "",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm",
+        "interpolate": "linear",
+        "nodata": "Data ej tillgängligt ännu.",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "24",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1880,
+        "y": 1000,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "53c04f9ee7d9c7b1",
+        "type": "nibe-graph",
+        "z": "65e6bc5.05f2644",
+        "server": "844659a2.8d8508",
+        "name": "",
+        "system": "s1",
+        "select": "indoor_1",
+        "x": 1620,
+        "y": 1220,
+        "wires": [
+            [
+                "87a61d1f3ca124ea"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "87a61d1f3ca124ea",
+        "type": "function",
+        "z": "65e6bc5.05f2644",
+        "name": "",
+        "func": "var ui = msg.payload;\nvar name = msg.name;\nvar tab = \"Startsida\";\nvar graph = msg.graph;\nvar block = context.get('block')||{};\nif(ui==\"change\") {\n    if(name==tab) {\n        block[msg.socketid] = false;\n        node.send([null,{topic:\"update\"}])\n        \n    } else {\n        block[msg.socketid] = true;\n    }\n} else if(ui==\"lost\") {\n    block[msg.socketid] = true;\n}\nif(graph!==undefined) {\n    let blocked = true;\n    for (var object in block) {\n                    if (block.hasOwnProperty(object)) {\n                        if(block[object]===false) {\n                            blocked = false;\n                        }\n                    }\n                }\n    if(blocked===false) {\n        return msg;\n    } else if(blocked===true) {\n    node.send({payload:[]});\n}\n}\n\ncontext.set('block',block);",
+        "outputs": 2,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1600,
+        "y": 1080,
+        "wires": [
+            [
+                "cde73b2a5927e30b"
+            ],
+            [
+                "53c04f9ee7d9c7b1"
             ]
         ]
     },
