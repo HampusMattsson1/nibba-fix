@@ -1,0 +1,18 @@
+FROM docker.io/library/node:16-bookworm-slim
+
+# Shared build/runtime base for the NibePi images.
+# serialport 7 and its NAN bindings require Node 12.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl git python3 make g++ libatomic1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && npm install -g n \
+ && n 12.22.12 \
+ && npm install -g node-gyp@9 node-red@2.2.3 \
+ && npm config set -g node_gyp "$(npm root -g)/node-gyp/bin/node-gyp.js" \
+ && usermod -l pi -d /home/pi -m node \
+ && groupmod -n pi node \
+ && npm cache clean --force
+
+ENV HOME=/home/pi \
+    NODE_OPTIONS=--max_old_space_size=256
+WORKDIR /home/pi
