@@ -10,3 +10,7 @@ Sedan vet jag inte riktigt hur dessa pratar med varandra
 
 
 **Ändringar som är gjorda ska ligga i changes/ mappen och ha en undermapp för respektive grund-repo som koden först kommer ifrån
+
+All utveckling och testning ska ske i OCI-Container form
+
+Problem på datorn där utvecklingen sker: Podmans portvidarebefordran till localhost:1882 fungerar inte på den här maskinen. Använd Podman-VM:ens IP: http://172.31.104.132:1882/ui/.

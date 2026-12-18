@@ -16,9 +16,11 @@ spec:
     spec:
       containers:
         - name: nibepi-runtime
-          image: localhost/nibepi-runtime:1
+          image: localhost/nibepi-runtime-lightweight:local
           imagePullPolicy: Never
           env:
+            - name: NIBEPI_MOCK_PUMP
+              value: "F750"
             - name: NIBEPI_ELPRIS_TOKEN
               value: "elpris:SE4"
             - name: HTTPS_PROXY
@@ -26,12 +28,25 @@ spec:
           ports:
             - containerPort: 1880
               name: http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
           readinessProbe:
             httpGet:
-              path: /
+              path: /ui/
               port: http
             initialDelaySeconds: 10
             periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
 ---
 apiVersion: v1
 kind: Service

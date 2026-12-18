@@ -299,9 +299,21 @@
             "EN":"<p><b>Settings</b></p><br>General settings for the room temperature control",
             "DE":"<p><b>Einstellungen</b></p><br>Allgemeine Einstellungen für die Raumtemperatur-Regelung"
         },"indoor_settings_outside": {
-            "SE":"<b>Utomhustemperatur blockering</b><br><i>Välj vid vilken utomhustemperatur som värmen ska blockeras</i>",
-            "EN":"<b>Heating stop</b><br><i>Select at which outside temperature the heating should be stopped.</i>",
-            "DE":"<b>Heizungsstop</b><br><i>Einstellung bei welcher Außentemperatur die Heizung stoppen soll.</i>"
+            "SE":"<b>Utomhustemperatur blockering (Kompressor/Värme)</b><br><i>Välj vid vilken utomhustemperatur som värme/kompressor ska blockeras</i>",
+            "EN":"<b>Heating stop (Compressor/Heating)</b><br><i>Select at which outside temperature the heating/compressor should be stopped.</i>",
+            "DE":"<b>Heizungsstop (Kompressor/Heizung)</b><br><i>Einstellung bei welcher Außentemperatur die Heizung/Kompressor stoppen soll.</i>"
+        },"indoor_settings_outside_add": {
+            "SE":"<b>Utomhustemperatur blockering (Tillsats)</b><br><i>Välj vid vilken utomhustemperatur som el-tillsats ska blockeras</i>",
+            "EN":"<b>Addition stop (Outdoor temp)</b><br><i>Select at which outside temperature the electric addition should be stopped.</i>",
+            "DE":"<b>Zusatzheizung Stop (Außentemperatur)</b><br><i>Einstellung bei welcher Außentemperatur die Zusatzheizung stoppen soll.</i>"
+        },"max_add_power_label": {
+            "SE":"<b>Max tillsats (kW)</b><br><i>Begränsa eller blockera el-tillsats helt (0 kW) eller delvis i steg om 0,5 kW (max 7,5 kW)</i>",
+            "EN":"<b>Max electric addition (kW)</b><br><i>Block (0 kW) or limit electric addition in 0.5 kW steps (max 7.5 kW)</i>",
+            "DE":"<b>Max. Zusatzheizung (kW)</b><br><i>Zusatzheizung sperren (0 kW) oder in 0,5 kW Schritten begrenzen (max 7,5 kW)</i>"
+        },"curve_target_label": {
+            "SE":"<b>Kurvjusteringsmål</b><br><i>Välj om summan av regleringar ska styra Offset-registret eller Värmekurva S1/S2</i>",
+            "EN":"<b>Curve adjustment target</b><br><i>Choose whether summed regulations adjust the Offset register or Heat Curve S1/S2</i>",
+            "DE":"<b>Kurvenanpassungsziel</b><br><i>Wähle ob summierte Regelungen den Offset oder die Heizkurve S1/S2 anpassen</i>"
         },"indoor_data_dm": {
             "SE":"<b>Gradminuter</b>",
             "EN":"<b>Degree minutes</b>",
@@ -323,9 +335,9 @@
             "EN":"<b>Degree minute reset</b><br><i>When the indoor temperature setpoint is reached, the degree minutes will be reset to the start value.<br>Define at which temperature above the setpoint this should happen.</i>",
             "DE":"<b>Gradminuten reset</b><br><i>Bei Erreichen der Innenraum-Solltemperatur werden die Gradminuten auf den Anfangswert zurückgesetzt.<br>Stelle ein, bei wieviel Grad über dem Sollwert das passieren soll.</i>"
         },"dm_reset_enable_stop": {
-            "SE":"<b>Gradminut återställning</b><br><i>När inomhusbörvärdet är uppnått så återställs gradminuter till startvärdet<br>Ställ in hur många grader över inomhusbörvärdet det ska aktiveras vid</i>",
-            "EN":"<b>Stop heat production</b><br><i>When the indoor temperature set point is reached, the degree minutes will be reset to the start value.<br>Define at which temperature above the setpoint this should happen.</i>",
-            "DE":"<b>Wärmeerzeugung stoppen</b><br><i>Bei Erreichen der Innenraum-Solltemperatur werden die Gradminuten auf den Anfangswert zurückgesetzt.<br>Stelle ein, bei wieviel Grad über dem Sollwert das passieren soll.</i>"
+            "SE":"<b>Stoppa värmeproduktion</b><br><i>När inomhustemperaturen överstiger börvärdet med inställd differens sätts gradminuter till +100 för att stoppa värmeproduktionen</i>",
+            "EN":"<b>Stop heat production</b><br><i>When the indoor temperature exceeds the setpoint by the configured difference, degree minutes are set to +100 to stop heat production.</i>",
+            "DE":"<b>Wärmeerzeugung stoppen</b><br><i>Wenn die Innentemperatur den Sollwert um die eingestellte Differenz überschreitet, werden die Gradminuten auf +100 gesetzt, um die Wärmeerzeugung zu stoppen.</i>"
         },"diff": {
             "SE":"<p><b>Differens</b></p>",
             "EN":"<p><b>Difference</b></p>",

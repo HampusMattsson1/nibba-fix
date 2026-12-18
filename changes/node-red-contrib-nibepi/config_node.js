@@ -6,7 +6,10 @@ module.exports = function(RED) {
     const tls = require('tls');
     const buildPriceGraph = require('./price_graph.js');
     const nibeData = new EventEmitter()
-    const nibe = require('nibepi')
+    const useMockPump = process.env.NIBEPI_MOCK_PUMP === 'F750' || Boolean(RED && RED._nibepiMock);
+    const nibe = (RED && RED._nibepiMock)
+        ? RED._nibepiMock
+        : (useMockPump ? require('./f750_mock.js').createF750Mock() : require('nibepi'));
     var serialPort = "";
     var tcp_host = "";
     var tcp_port = "";
@@ -49,82 +52,198 @@ module.exports = function(RED) {
             }
         }
     }
-    const curveAdjust = (type,system,data) => {
-        let curveadjust;
-        if(hP!==undefined) {
-            curveadjust = hP['curveadjust_'+system];
-        }
-        var newSystem = true;
-        for( var i = 0; i < adjust.length; i++){
-            if(adjust[i].system===system) {
-                let newType = true;
-                let newData = false;
-                for( var o = 0; o < adjust[i].data.length; o++){
-                    if(adjust[i].data[o].name===type) {
-                        adjust[i].data[o].data = data;
-                        newType = false;
-                        newData = true;
-                    }
-                }
-                if(newType===true) {
-                    adjust[i].data.push({name:type,data:data});
-                }
-                if(newData===true) {
-                    // Set new curveadjust
-                    let out = 0;
-                    let run = false;
-                    if(timer[system]!==undefined && timer[system]._idleTimeout>0) {
-                        clearTimeout(timer[system]);
-                        run = true;
-                    } else {
-                        run = true;
-                    }
-                    if(run===true) {
-                        timer[system] = setTimeout((i) => {
-                            for( var o = 0; o < adjust[i].data.length; o++){
-                                out = out+adjust[i].data[o].data;
-                            }
-                            out = out;
-                            nibe.reqData(curveadjust).then(result => {
-                                let config = nibe.getConfig();
-                                if(config.home===undefined) {
-                                    config.home = {};
-                                    nibe.setConfig(config);
-                                }
-                                if(config.home['adjust_'+system]!==undefined) {
-                                    out = out+Number(config.home['adjust_'+system]);
-                                }
-                                if(out>10) out = 10;
-                                if(out<-10) out = -10;
-                                if(out>(result.data+0.75)) {
-                                    out = Math.round(out);
-                                    if(result.data!==(out)) {
-                                        nibe.setData(curveadjust,out,(err,result) => {
-                                            if(err) return console.log(err);
-                                        });
-                                    }
-                                } else if(out<(result.data-0.75)) {
-                                    out = Math.round(out);
-                                    if(result.data!==(out)) {
-                                        nibe.setData(curveadjust,out,(err,result) => {
-                                            if(err) return console.log(err);
-                                        });
-                                    }
-                                }
-                            },(reject => {
-
-                            }));
-                                
-                        }, 5000,i);
-                    }
-                }
-                newSystem = false;
+    const REGULATION_LABELS = {
+        indoor: 'Inomhusreglering',
+        price: 'Elprisreglering',
+        weather: 'Prognosreglering'
+    };
+    const regulationSummaries = {};
+    const formatSigned = (val) => {
+        const n = Number(val) || 0;
+        const fixed = Number(n.toFixed(2));
+        return (fixed > 0 ? '+' : '') + fixed;
+    };
+    const buildSystemSummary = (system, entry, config, effectiveValue, baseValue, targetMode) => {
+        const contributions = {};
+        let regSum = 0;
+        if(entry && Array.isArray(entry.data)) {
+            for(let o = 0; o < entry.data.length; o++) {
+                const v = Number(entry.data[o].data) || 0;
+                contributions[entry.data[o].name] = v;
+                regSum += v;
             }
         }
-        if(newSystem===true) {
-            adjust.push({system:system,data:[{name:type,data:data}]})
-            curveAdjust(type,system,data);
+        const manual = (config && config.home && config.home['adjust_' + system] !== undefined)
+            ? (Number(config.home['adjust_' + system]) || 0)
+            : 0;
+        if(manual !== 0) {
+            contributions.manual = manual;
         }
+        const active = [];
+        const keys = Object.keys(contributions);
+        for(let k = 0; k < keys.length; k++) {
+            const key = keys[k];
+            const val = contributions[key];
+            if(val !== 0) {
+                active.push({
+                    key: key,
+                    name: key === 'manual' ? 'Manuell justering' : (REGULATION_LABELS[key] || key),
+                    value: val,
+                    formatted: formatSigned(val)
+                });
+            }
+        }
+        const totalAdjustment = Number((regSum + manual).toFixed(2));
+        const sysLabel = system.toUpperCase();
+        const modeLabel = targetMode === 'heatcurve'
+            ? `Värmekurva ${sysLabel} (bas ${baseValue})`
+            : `Offset ${sysLabel}`;
+        const partsText = active.length > 0
+            ? active.map(a => `${a.formatted} ${a.name}`).join(', ')
+            : 'Ingen aktiv kurvpåverkan (0)';
+        const effText = effectiveValue !== undefined ? effectiveValue : Math.round((baseValue || 0) + totalAdjustment);
+        const text = `${sysLabel} [${modeLabel}]: ${partsText} → Summa ${formatSigned(totalAdjustment)} (Effektivt: ${effText})`;
+        return {
+            system: system,
+            target: targetMode,
+            base: baseValue,
+            contributions: contributions,
+            active: active,
+            totalAdjustment: totalAdjustment,
+            effectiveValue: effText,
+            text: text,
+            timestamp: Date.now()
+        };
+    };
+    const emitRegulationSummary = () => {
+        const systemsList = Object.keys(regulationSummaries).sort();
+        const combinedText = systemsList.length > 0
+            ? systemsList.map(s => regulationSummaries[s].text).join(' | ')
+            : 'Ingen aktiv reglering';
+        const payload = {
+            register: 'regulation_summary',
+            data: {
+                systems: Object.assign({}, regulationSummaries),
+                text: combinedText
+            },
+            raw_data: combinedText,
+            unit: '',
+            timestamp: Date.now()
+        };
+        nibeData.emit('regulation_summary', payload);
+        nibeData.emit('data', payload);
+        return payload.data;
+    };
+    const getRegulationSummary = () => {
+        const systemsList = Object.keys(regulationSummaries).sort();
+        return {
+            systems: Object.assign({}, regulationSummaries),
+            text: systemsList.length > 0
+                ? systemsList.map(s => regulationSummaries[s].text).join(' | ')
+                : 'Ingen aktiv reglering'
+        };
+    };
+    let curveAdjustDelay = 5000;
+    const applyCurveAdjustment = (system, entry) => {
+        const config = nibe.getConfig();
+        if(config.home===undefined) {
+            config.home = {};
+            nibe.setConfig(config);
+        }
+        const targetMode = (config.home.curve_target === 'heatcurve') ? 'heatcurve' : 'offset';
+        const targetRegister = hP !== undefined
+            ? (targetMode === 'heatcurve' ? hP['heatcurve_' + system] : hP['curveadjust_' + system])
+            : undefined;
+        let regSum = 0;
+        for(var o = 0; o < entry.data.length; o++) {
+            regSum = regSum + (Number(entry.data[o].data) || 0);
+        }
+        const manualAdjust = config.home['adjust_' + system] !== undefined
+            ? (Number(config.home['adjust_' + system]) || 0)
+            : 0;
+        if(!targetRegister || targetRegister === '00000') {
+            regulationSummaries[system] = buildSystemSummary(system, entry, config, undefined, 0, targetMode);
+            emitRegulationSummary();
+            return Promise.resolve(regulationSummaries[system]);
+        }
+        return nibe.reqData(targetRegister).then(result => {
+            let baseValue = 0;
+            let out;
+            if(targetMode === 'heatcurve') {
+                if(config.home['base_heatcurve_' + system] === undefined || config.home['base_heatcurve_' + system] === '') {
+                    config.home['base_heatcurve_' + system] = Number(result.data) || 0;
+                    nibe.setConfig(config);
+                }
+                baseValue = Number(config.home['base_heatcurve_' + system]) || 0;
+                out = baseValue + manualAdjust + regSum;
+                const minCurve = baseValue > 0 ? 1 : 0;
+                if(out > 15) out = 15;
+                if(out < minCurve) out = minCurve;
+            } else {
+                baseValue = 0;
+                out = manualAdjust + regSum;
+                if(out > 10) out = 10;
+                if(out < -10) out = -10;
+            }
+            const rounded = Math.round(out);
+            const currentVal = Number(result.data) || 0;
+            if(Math.abs(out - currentVal) >= 0.5 && currentVal !== rounded) {
+                nibe.setData(targetRegister, rounded, (err) => {
+                    if(err) return console.log(err);
+                });
+            }
+            regulationSummaries[system] = buildSystemSummary(system, entry, config, rounded, baseValue, targetMode);
+            emitRegulationSummary();
+            return regulationSummaries[system];
+        }, () => {
+            regulationSummaries[system] = buildSystemSummary(system, entry, config, undefined, 0, targetMode);
+            emitRegulationSummary();
+            return regulationSummaries[system];
+        });
+    };
+    const curveAdjust = (type,system,data) => {
+        const numericVal = Number(data);
+        const safeData = isNaN(numericVal) ? 0 : numericVal;
+        let entry = null;
+        for(var i = 0; i < adjust.length; i++) {
+            if(adjust[i].system === system) {
+                entry = adjust[i];
+                break;
+            }
+        }
+        if(entry === null) {
+            entry = { system: system, data: [] };
+            adjust.push(entry);
+        }
+        let found = false;
+        for(var o = 0; o < entry.data.length; o++) {
+            if(entry.data[o].name === type) {
+                entry.data[o].data = safeData;
+                found = true;
+                break;
+            }
+        }
+        if(!found) {
+            entry.data.push({ name: type, data: safeData });
+        }
+        // Immediately update the regulation summary for UI visibility
+        const currentConf = nibe.getConfig();
+        const mode = (currentConf.home && currentConf.home.curve_target === 'heatcurve') ? 'heatcurve' : 'offset';
+        const base = mode === 'heatcurve' && currentConf.home && currentConf.home['base_heatcurve_' + system] !== undefined
+            ? Number(currentConf.home['base_heatcurve_' + system]) || 0
+            : 0;
+        regulationSummaries[system] = buildSystemSummary(system, entry, currentConf, undefined, base, mode);
+        emitRegulationSummary();
+
+        if(timer[system] !== undefined) {
+            clearTimeout(timer[system]);
+        }
+        if(curveAdjustDelay <= 0) {
+            return applyCurveAdjustment(system, entry);
+        }
+        timer[system] = setTimeout(() => {
+            applyCurveAdjustment(system, entry);
+        }, curveAdjustDelay);
     }
     const getList = [];
     function clearList(plugin,system) {
@@ -743,11 +862,11 @@ module.exports = function(RED) {
                     conf.indoor.dm_reset_value = -200;
                     nibe.setConfig(conf);
                 }
-                if((conf.indoor.dm_reset_enable_stop!==undefined && conf.indoor.dm_reset_enable_stop===true && inside.data-conf.indoor.dm_reset_stop_diff)>inside_set.data) {
+                if(conf.indoor.dm_reset_enable_stop===true && (inside.data - (Number(conf.indoor.dm_reset_stop_diff) || 0)) > inside_set.data) {
                     if(dM.data<(dMstart.data+conf.indoor.dm_reset_value)) {
                         nibe.setData(dM.register,100);
                     }
-                } else if((inside.data-conf.indoor.dm_reset_slow_diff)>inside_set.data) {
+                } else if((inside.data - (Number(conf.indoor.dm_reset_slow_diff) || 0)) > inside_set.data) {
                     if(dM.data<(dMstart.data+conf.indoor.dm_reset_value)) {
                         nibe.setData(dM.register,dMstart.data);
                     }
@@ -764,8 +883,9 @@ module.exports = function(RED) {
                 nibe.setConfig(conf);
             }
         }
+            let setOffset = 0;
             if(conf.indoor['enable_'+data.system]!==undefined && conf.indoor['enable_'+data.system]===true) {
-                var setOffset = Number((((inside_set.data)-inside.data)*factor.data).toFixed(2));
+                setOffset = Number((((inside_set.data)-inside.data)*factor.data).toFixed(2));
                 data.indoorOffset = setOffset;
                 indoorOffset[data.system] = setOffset;
                 curveAdjust('indoor',data.system,setOffset);
@@ -784,7 +904,7 @@ module.exports = function(RED) {
                 curveAdjust('indoor',data.system,0);
             }
             data.indoorOffset = 0;
-            saveDataGraph('indoor_offset_'+data.system,timeNow,setOffset,true)
+            saveDataGraph('indoor_offset_'+data.system,timeNow,0,true)
         }
     }
     const priceAdjustCurve = (dataIn) => {
@@ -805,45 +925,49 @@ module.exports = function(RED) {
             }
             let hw_enable = config.price.hotwater_enable;
             let heat_enable = config.price['enable_heat_'+system];
-            let temp_diff = config.price['temp_low_'+system];
+            let temp_diff = Number(config.price['temp_low_'+system]) || 0;
+            let tempAllowed = !config.price['enable_temp_'+system] || (
+                inside !== undefined &&
+                data['inside_set_'+system] !== undefined &&
+                Number(inside.data) > (Number(data['inside_set_'+system].data) + temp_diff)
+            );
             let hw_adjust;
             let heat_adjust = 0;
             if(level=="VERY_CHEAP") {
-                if(hw_enable!==undefined && hw_enable===true) hw_adjust = Number(config.price.hotwater_very_cheap);
-                if(heat_enable!==undefined && heat_enable===true) if(config.price['heat_very_cheap_'+system]!==undefined) heat_adjust = config.price['heat_very_cheap_'+system];
+                if(hw_enable===true) hw_adjust = Number(config.price.hotwater_very_cheap);
+                if(heat_enable===true && config.price['heat_very_cheap_'+system]!==undefined) heat_adjust = Number(config.price['heat_very_cheap_'+system]) || 0;
             } else if(level=="CHEAP") {
-                if(hw_enable!==undefined && hw_enable===true) hw_adjust = Number(config.price.hotwater_cheap);
-                if(heat_enable!==undefined && heat_enable===true) if(config.price['heat_cheap_'+system]!==undefined) heat_adjust = config.price['heat_cheap_'+system];
+                if(hw_enable===true) hw_adjust = Number(config.price.hotwater_cheap);
+                if(heat_enable===true && config.price['heat_cheap_'+system]!==undefined) heat_adjust = Number(config.price['heat_cheap_'+system]) || 0;
             } else if(level=="NORMAL") {
-                if(hw_enable!==undefined && hw_enable===true) hw_adjust = Number(config.price.hotwater_normal);
-                if(heat_enable!==undefined && heat_enable===true) if(config.price['heat_normal_'+system]!==undefined) heat_adjust = config.price['heat_normal_'+system];
+                if(hw_enable===true) hw_adjust = Number(config.price.hotwater_normal);
+                if(heat_enable===true && config.price['heat_normal_'+system]!==undefined) heat_adjust = Number(config.price['heat_normal_'+system]) || 0;
             } else if(level=="EXPENSIVE") {
-                if(hw_enable!==undefined && hw_enable===true) hw_adjust = Number(config.price.hotwater_expensive);
-                if(inside!==undefined && (inside.data>(data['inside_set_'+system].data+temp_diff)) || config.price['enable_temp_'+system]===undefined || config.price['enable_temp_'+system]===false) {
-                if(heat_enable!==undefined && heat_enable===true) if(config.price['heat_expensive_'+system]!==undefined) heat_adjust = config.price['heat_expensive_'+system];
-                if(config.system.pump!=="F370" && config.system.pump!=="F470") {
-                    if(heat_adjust!==0) {
-                        if(data.dM.data<data.dMstart.data+(-100)) {
-                            nibe.setData(hP['dM'],(data.dMstart.data/2));
+                if(hw_enable===true) hw_adjust = Number(config.price.hotwater_expensive);
+                if(tempAllowed) {
+                    if(heat_enable===true && config.price['heat_expensive_'+system]!==undefined) heat_adjust = Number(config.price['heat_expensive_'+system]) || 0;
+                    if(config.system.pump!=="F370" && config.system.pump!=="F470") {
+                        if(heat_adjust!==0 && data.dM && data.dMstart) {
+                            if(data.dM.data<data.dMstart.data+(-100)) {
+                                nibe.setData(hP['dM'],(data.dMstart.data/2));
+                            }
                         }
                     }
                 }
-                }
             } else if(level=="VERY_EXPENSIVE") {
-                if(hw_enable!==undefined && hw_enable===true) hw_adjust = Number(config.price.hotwater_very_expensive);
-                if(heat_enable!==undefined && heat_enable===true) {
-                    if(inside!==undefined && (inside.data>(data['inside_set_'+system].data+temp_diff)) || config.price['enable_temp_'+system]===undefined || config.price['enable_temp_'+system]===false) {
-                        if(config.price['heat_very_expensive_'+system]!==undefined) heat_adjust = config.price['heat_very_expensive_'+system];
-                        if(config.system.pump!=="F370" && config.system.pump!=="F470") {
-                            if(heat_adjust!==0) {
-                                if(data.dM.data<data.dMstart.data+(-100)) {
-                                    nibe.setData(hP['dM'],(data.dMstart.data/2));
-                                }
+                if(hw_enable===true) hw_adjust = Number(config.price.hotwater_very_expensive);
+                if(heat_enable===true && tempAllowed) {
+                    if(config.price['heat_very_expensive_'+system]!==undefined) heat_adjust = Number(config.price['heat_very_expensive_'+system]) || 0;
+                    if(config.system.pump!=="F370" && config.system.pump!=="F470") {
+                        if(heat_adjust!==0 && data.dM && data.dMstart) {
+                            if(data.dM.data<data.dMstart.data+(-100)) {
+                                nibe.setData(hP['dM'],(data.dMstart.data/2));
                             }
                         }
                     }
                 }
             }
+            data.priceOffset = heat_adjust;
             priceOffset[system] = heat_adjust;
             curveAdjust('price',system,heat_adjust);
             if(hw_adjust!==undefined) {
@@ -951,8 +1075,10 @@ module.exports = function(RED) {
                 nibeData.emit('pluginPriceGraph',nibeBuildGraph(data,data.system));
                 nibeData.emit('pluginPrice',data);
             }
+        } else if(priceOffset[data.system] !== undefined && priceOffset[data.system] !== 0) {
+            priceOffset[data.system] = 0;
+            curveAdjust('price', data.system, 0);
         }
-        
     }
     const sendError = (from,message) => {
         let data = {from:from,message:message};
@@ -1255,6 +1381,7 @@ module.exports = function(RED) {
     }
 let fan_mode;
 let flow_set;
+let last_flow_set;
 let flow_saved;
 let fan_saved;
 let fan_filter_normal_eff;
@@ -1416,16 +1543,28 @@ async function runFan() {
                         }
                     } else {
                         nibe.log(`CO2 givares värde (${data.co2Sensor.data.data}) under gränsvärde ${config.fan.high_co2_limit}`,'fan','debug');
-
+                        if(fan_mode==='co2boost') {
+                            fan_mode = undefined;
+                            co2boost = false;
+                            flow_saved = undefined;
+                        }
                     }
                 } else {
                     nibe.log(`Inget värde på CO2 givare`,'fan','error');
+                    if(fan_mode==='co2boost') {
+                        fan_mode = undefined;
+                        co2boost = false;
+                    }
                 }
             } else {
                 nibe.log(`Avfrostning pågår. Avvaktar.`,'fan','debug');
             }
     } else {
         nibe.log(`CO2 boosting ej aktiverad.`,'fan','debug');
+        if(fan_mode==='co2boost') {
+            fan_mode = undefined;
+            co2boost = false;
+        }
     }
     if(fan_mode!=="co2boost") {
         co2boost = false;
@@ -1530,24 +1669,38 @@ async function runFan() {
     
     // Start regulating only if not defrosting and vented air is above freezing temperatures.
     if(dMboost===true || co2boost===true || (data.alarm.raw_data!==183 && data.evaporator.raw_data>0 && data.temp_fan_speed!==undefined && data.temp_fan_speed.raw_data===0)) {
+        const numericFlowSet = Number(flow_set);
+        if(flow_set===undefined || isNaN(numericFlowSet)) {
+            nibe.log(`Inget börvärde på flöde, avvaktar...`,'fan','error');
+            return;
+        }
+        flow_set = numericFlowSet;
         if(flow_set<100) {
             nibe.log(`För lågt luftflöde inställt, avbryter.`,'fan','error');
             return;
         }
-        if(flow_set===undefined) {
-            nibe.log(`Inget börvärde på flöde, avvaktar...`,'fan','error');
-            return;
+        if(last_flow_set !== flow_set) {
+            flow_saved = undefined;
+            last_flow_set = flow_set;
         }
         nibe.log(`Villkor uppfyllda för reglering av flöde.`,'fan','debug');
         nibe.log(`Flowset: ${flow_set}, Flöde: ${data.bs1_flow.raw_data}, Flowsaved: ${flow_saved}`,'fan','debug');
-        if(data.bs1_flow.raw_data>(flow_set+25) && (flow_saved===undefined || data.bs1_flow.raw_data>flow_saved+25)) {
-            nibe.log(`Luftflöde långt över börvärde: ${flow_set}, Flöde: ${data.bs1_flow.raw_data} m3/h, Forcering pågår`,'fan','debug');
+        if(data.bs1_flow.raw_data>(flow_set+25)) {
+            const nextSpeed = Math.max(0, data.fan_speed.raw_data - 2);
+            nibe.log(`Luftflöde långt över börvärde: ${flow_set}, Flöde: ${data.bs1_flow.raw_data} m3/h, -2% (${nextSpeed}%)`,'fan','debug');
+            if(data.fan_speed.raw_data>0) nibe.setData(hP.fan_speed, nextSpeed);
         } else if(data.bs1_flow.raw_data>(flow_set+10)) {
-            nibe.log(`Luftflöde över gränsvärde: ${flow_set+10}, Flöde: ${data.bs1_flow.raw_data} m3/h, -1%`,'fan','debug');
-            if(data.fan_speed.raw_data>0) nibe.setData(hP.fan_speed,(data.fan_speed.raw_data-1));
+            const nextSpeed = Math.max(0, data.fan_speed.raw_data - 1);
+            nibe.log(`Luftflöde över gränsvärde: ${flow_set+10}, Flöde: ${data.bs1_flow.raw_data} m3/h, -1% (${nextSpeed}%)`,'fan','debug');
+            if(data.fan_speed.raw_data>0) nibe.setData(hP.fan_speed, nextSpeed);
+        } else if(data.bs1_flow.raw_data<(flow_set-25)) {
+            const nextSpeed = Math.min(100, data.fan_speed.raw_data + 2);
+            nibe.log(`Luftflöde långt under börvärde: ${flow_set}, Flöde: ${data.bs1_flow.raw_data} m3/h, +2% (${nextSpeed}%)`,'fan','debug');
+            if(data.fan_speed.raw_data<100) nibe.setData(hP.fan_speed, nextSpeed);
         } else if(data.bs1_flow.raw_data<(flow_set-10)) {
-            nibe.log(`Luftflöde under gränsvärde: ${flow_set+10}, Flöde: ${data.bs1_flow.raw_data} m3/h, +1%`,'fan','debug');
-            if(data.fan_speed.raw_data<100) nibe.setData(hP.fan_speed,(data.fan_speed.raw_data+1));
+            const nextSpeed = Math.min(100, data.fan_speed.raw_data + 1);
+            nibe.log(`Luftflöde under gränsvärde: ${flow_set-10}, Flöde: ${data.bs1_flow.raw_data} m3/h, +1% (${nextSpeed}%)`,'fan','debug');
+            if(data.fan_speed.raw_data<100) nibe.setData(hP.fan_speed, nextSpeed);
         } else {
             nibe.log(`Luftflöde stabilt (${data.bs1_flow.raw_data} m3/h)`,'fan','debug');
             dMboost = false;
@@ -1822,6 +1975,158 @@ async function tenMinuteUpdate() {
         }
     }
 }
+const EXHAUST_ALARM_MAP = {
+    0: { text: 'Inga larm', severity: 'ok', isExhaust: false },
+    64: { text: 'Låg frånluftstemperatur', severity: 'error', isExhaust: true },
+    83: { text: 'Misslyckad avfrostning', severity: 'warning', isExhaust: true },
+    164: { text: 'Låg frånluftstemperatur', severity: 'error', isExhaust: true },
+    180: { text: 'Frysskydd aktiverat', severity: 'error', isExhaust: true },
+    181: { text: 'Misslyckad periodisk höjning', severity: 'warning', isExhaust: false },
+    182: { text: 'Effektvakt aktiverad', severity: 'warning', isExhaust: false },
+    183: { text: 'Avfrostning pågår', severity: 'info', isExhaust: false },
+    184: { text: 'Filterlarm (frånluft)', severity: 'warning', isExhaust: true },
+    251: { text: 'Kommunikationsavbrott Modbus', severity: 'error', isExhaust: false }
+};
+const CPR_STATE_MAP = {
+    20: 'Stoppad',
+    40: 'Startar',
+    60: 'Igång',
+    100: 'Stoppar'
+};
+const DEFROST_KIND_MAP = {
+    0: 'Ingen avfrostning',
+    1: 'Passiv avfrostning',
+    2: 'Aktiv avfrostning'
+};
+const powerHistory = [];
+async function safeGetNibeData(reg) {
+    if(!reg || reg === '00000') return undefined;
+    try {
+        return await getNibeData(reg);
+    } catch (e) {
+        return undefined;
+    }
+}
+async function pollPumpStatus() {
+    if(!hP) return undefined;
+    const now = Date.now();
+    const cprState = await safeGetNibeData(hP['cpr_state']);
+    const cprStatus = await safeGetNibeData(hP['cpr_status']);
+    const cprAct = await safeGetNibeData(hP['cpr_act']);
+    const defrostKind = await safeGetNibeData(hP['defrost_kind']);
+    const defrostTime = await safeGetNibeData(hP['defrost_time']);
+    const alarm = await safeGetNibeData(hP['alarm']);
+    const addPower = await safeGetNibeData(hP['add_power']);
+    const maxAddPower = await safeGetNibeData(hP['max_add_power']);
+    const outdoorSet = await safeGetNibeData(hP['outdoor_set']);
+    const outdoorSetAdd = await safeGetNibeData(hP['outdoor_set_add']);
+    const be1 = await safeGetNibeData(hP['be1_current']);
+    const be2 = await safeGetNibeData(hP['be2_current']);
+    const be3 = await safeGetNibeData(hP['be3_current']);
+
+    const cprHz = cprAct && cprAct.data !== undefined ? Number(cprAct.data) || 0 : 0;
+    const cprStateRaw = cprState && cprState.raw_data !== undefined ? Number(cprState.raw_data) : undefined;
+    const cprStatusRaw = cprStatus && cprStatus.raw_data !== undefined ? Number(cprStatus.raw_data) : undefined;
+    const compressorRunning = cprStatusRaw === 1 || cprStateRaw === 60 || cprHz > 0;
+
+    const alarmCode = alarm && alarm.raw_data !== undefined ? Number(alarm.raw_data) : 0;
+    const defrostKindRaw = defrostKind && defrostKind.raw_data !== undefined ? Number(defrostKind.raw_data) : 0;
+    const defrostSec = defrostTime && defrostTime.data !== undefined ? Number(defrostTime.data) || 0 : 0;
+    const defrosting = alarmCode === 183 || defrostKindRaw > 0 || defrostSec > 0;
+    const defrostText = defrosting
+        ? (DEFROST_KIND_MAP[defrostKindRaw] || 'Avfrostning pågår') + (defrostSec > 0 ? ` (${defrostSec} s)` : '')
+        : 'Ingen avfrostning';
+
+    let compressorText = 'Stoppad';
+    if(defrosting) {
+        compressorText = 'Avfrostning (' + defrostText + ')';
+    } else if(cprStateRaw !== undefined && CPR_STATE_MAP[cprStateRaw]) {
+        compressorText = CPR_STATE_MAP[cprStateRaw] + (cprHz > 0 ? ` (${cprHz} Hz)` : '');
+    } else if(compressorRunning) {
+        compressorText = `Igång (${cprHz} Hz)`;
+    }
+
+    const additionKw = addPower && addPower.data !== undefined ? Number((Number(addPower.data) || 0).toFixed(2)) : 0;
+    const additionActive = additionKw > 0;
+
+    // Estimate compressor power from frequency (F750 Cu ~0.0185 kW/Hz, max ~2.5 kW), or phase currents if available
+    let compressorKw = 0;
+    const totalAmps = (be1 ? (Number(be1.data) || 0) : 0) + (be2 ? (Number(be2.data) || 0) : 0) + (be3 ? (Number(be3.data) || 0) : 0);
+    if(totalAmps > 0) {
+        const phaseKw = Number(((totalAmps * 230) / 1000).toFixed(2));
+        compressorKw = compressorRunning ? Number(Math.max(0, phaseKw - additionKw).toFixed(2)) : 0;
+    } else if(compressorRunning) {
+        compressorKw = cprHz > 0 ? Number(Math.min(2.5, Math.max(0.25, cprHz * 0.0185)).toFixed(2)) : 0.8;
+    }
+    const totalKw = Number((compressorKw + additionKw).toFixed(2));
+
+    let component = 'Viloläge';
+    if(compressorRunning && additionActive) {
+        component = 'Kompressor + Tillsats';
+    } else if(additionActive) {
+        component = 'Tillsats';
+    } else if(compressorRunning) {
+        component = defrosting ? 'Kompressor (Avfrostning)' : 'Kompressor';
+    }
+
+    const alarmInfo = EXHAUST_ALARM_MAP[alarmCode] || {
+        text: alarm && alarm.data ? String(alarm.data) : `Larmkod ${alarmCode}`,
+        severity: alarmCode > 0 ? 'error' : 'ok',
+        isExhaust: alarmCode > 0
+    };
+
+    const statusObj = {
+        compressorRunning: compressorRunning,
+        compressorStateText: compressorText,
+        compressorHz: cprHz,
+        defrosting: defrosting,
+        defrostText: defrostText,
+        additionActive: additionActive,
+        additionKw: additionKw,
+        additionText: additionActive ? `Igång (${additionKw} kW)` : 'Av (0 kW)',
+        maxAdditionKw: maxAddPower && maxAddPower.data !== undefined ? Number(maxAddPower.data) : undefined,
+        outdoorBlockCompressor: outdoorSet && outdoorSet.data !== undefined ? Number(outdoorSet.data) : undefined,
+        outdoorBlockAddition: outdoorSetAdd && outdoorSetAdd.data !== undefined ? Number(outdoorSetAdd.data) : undefined,
+        compressorKw: compressorKw,
+        totalKw: totalKw,
+        component: component,
+        timestamp: now
+    };
+    const alarmObj = {
+        code: alarmCode,
+        text: alarmInfo.text,
+        severity: alarmInfo.severity,
+        isExhaust: alarmInfo.isExhaust,
+        hasAlarm: alarmCode !== 0 && alarmCode !== 183,
+        timestamp: now
+    };
+    const powerPoint = {
+        timestamp: now,
+        totalKw: totalKw,
+        compressorKw: compressorKw,
+        additionKw: additionKw,
+        component: component
+    };
+    powerHistory.push(powerPoint);
+    if(powerHistory.length > 288) powerHistory.shift();
+
+    saveDataGraph('power_total_kw', now, totalKw, true);
+    saveDataGraph('power_compressor_kw', now, compressorKw, true);
+    saveDataGraph('power_addition_kw', now, additionKw, true);
+
+    const statusMsg = { register: 'pump_status', data: statusObj, raw_data: statusObj, unit: '', timestamp: now };
+    const alarmMsg = { register: 'exhaust_alarm', data: alarmObj, raw_data: alarmCode, unit: '', timestamp: now };
+    const powerMsg = { register: 'power_usage', data: Object.assign({ history: powerHistory.slice() }, powerPoint), raw_data: totalKw, unit: 'kW', timestamp: now };
+
+    nibeData.emit('pump_status', statusMsg);
+    nibeData.emit('data', statusMsg);
+    nibeData.emit('exhaust_alarm', alarmMsg);
+    nibeData.emit('data', alarmMsg);
+    nibeData.emit('power_usage', powerMsg);
+    nibeData.emit('data', powerMsg);
+
+    return { status: statusObj, alarm: alarmObj, power: powerPoint };
+}
 async function minuteUpdate() {
     let config = nibe.getConfig();
     if(config.system.auto_update===undefined) {
@@ -1840,6 +2145,7 @@ async function minuteUpdate() {
             getNibeData(hP['setpoint_s2']);
             getNibeData(hP['supply_s2']);
         }
+        pollPumpStatus();
     }
 }
 const checkTranslation = (node) => {
@@ -1945,10 +2251,35 @@ const checkTranslation = (node) => {
         }
         if(nibe.core!==undefined && nibe.core.connected!==undefined && nibe.core.connected===true) {
             runDiagnostic();
+            setTimeout(() => { pollPumpStatus(); emitRegulationSummary(); }, 2000);
         } else {
             nibeData.on('ready', (data) => {
                 runDiagnostic();
+                setTimeout(() => { pollPumpStatus(); emitRegulationSummary(); }, 2000);
             })
+        }
+        if(useMockPump && RED.httpNode) {
+            RED.httpNode.get('/nibepi-mock/state', function(req, res) {
+                res.json({
+                    model: nibe.model || 'NIBE F750 Cu',
+                    registers: typeof nibe.getState === 'function' ? nibe.getState() : {},
+                    regulations: getRegulationSummary()
+                });
+            });
+            RED.httpNode.post('/nibepi-mock/scenario', function(req, res) {
+                const body = req.body || {};
+                if(body.scenario && typeof nibe.applyScenario === 'function') {
+                    nibe.applyScenario(body.scenario);
+                }
+                if(body.registers && typeof nibe.setRegister === 'function') {
+                    Object.keys(body.registers).forEach(reg => nibe.setRegister(reg, body.registers[reg]));
+                }
+                pollPumpStatus().then(result => {
+                    res.json({ ok: true, result: result, registers: nibe.getState() });
+                }).catch(err => {
+                    res.status(500).json({ ok: false, error: String(err) });
+                });
+            });
         }
         handleCore(nibe.getConfig());
         handleMQTT(nibe.getConfig());
@@ -2121,6 +2452,12 @@ const checkTranslation = (node) => {
         this.runTibber = getTibberData;
         this.runElpris = getElprisData;
         this.runFan = runFan;
+        this.runIndoor = runIndoor;
+        this.runPrice = runPrice;
+        this.priceAdjustCurve = priceAdjustCurve;
+        this.pollPumpStatus = pollPumpStatus;
+        this.getRegulationSummary = getRegulationSummary;
+        this.setCurveAdjustDelay = (ms) => { curveAdjustDelay = ms; };
         this.sendError = sendError;
         this.curveAdjust = curveAdjust;
         this.hP = gethP;

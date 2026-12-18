@@ -3024,7 +3024,8 @@
         "y": 595,
         "wires": [
             [
-                "2f31d75c.487a68"
+                "2f31d75c.487a68",
+                "nibba_base_hc_s1"
             ]
         ]
     },
@@ -3076,7 +3077,8 @@
         "y": 700,
         "wires": [
             [
-                "73df1de4.6aa284"
+                "73df1de4.6aa284",
+                "nibba_base_hc_s2"
             ]
         ]
     },
@@ -10168,7 +10170,7 @@
         "id": "5e3504d0.fd3ffc",
         "type": "ui_slider",
         "z": "358baec9.c8b902",
-        "name": "Utomhustemp blockering",
+        "name": "Utomhustemp blockering (Kompressor)",
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "95b0af9c.89089",
@@ -10178,8 +10180,8 @@
         "passthru": false,
         "outs": "end",
         "topic": "outdoor_set",
-        "min": "8",
-        "max": "26",
+        "min": "-20",
+        "max": "30",
         "step": "1",
         "x": 726,
         "y": 756,
@@ -10458,7 +10460,7 @@
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "95b0af9c.89089",
-        "order": 3,
+        "order": 4,
         "width": "12",
         "height": "2",
         "passthru": false,
@@ -11370,7 +11372,7 @@
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "95b0af9c.89089",
-        "order": 6,
+        "order": 7,
         "width": "12",
         "height": "2",
         "passthru": false,
@@ -11457,7 +11459,7 @@
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "95b0af9c.89089",
-        "order": 7,
+        "order": 8,
         "width": "0",
         "height": "0",
         "passthru": false,
@@ -11510,7 +11512,7 @@
         "label": "{{msg.label}}",
         "tooltip": "",
         "group": "95b0af9c.89089",
-        "order": 5,
+        "order": 6,
         "width": "0",
         "height": "0",
         "passthru": false,
@@ -22790,6 +22792,597 @@
         "x": 160,
         "y": 480,
         "wires": [
+            []
+        ]
+    },
+    {
+        "id": "nibba_grp_status",
+        "type": "ui_group",
+        "name": "Driftstatus & Reglering",
+        "tab": "b75c3bdd.9e0ae8",
+        "order": 2,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "nibba_grp_alarm",
+        "type": "ui_group",
+        "name": "Frånluftslarm",
+        "tab": "b75c3bdd.9e0ae8",
+        "order": 3,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "nibba_grp_power",
+        "type": "ui_group",
+        "name": "Strömförbrukning",
+        "tab": "b75c3bdd.9e0ae8",
+        "order": 4,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "nibba_grp_add_limit",
+        "type": "ui_group",
+        "name": "Tillsatsbegränsning",
+        "tab": "6aa61182.b42ed",
+        "order": 12,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "nibba_tab_theme",
+        "type": "ui_tab",
+        "name": "Tema",
+        "icon": "palette",
+        "order": 12,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "nibba_grp_theme",
+        "type": "ui_group",
+        "name": "Utseende & Tema",
+        "tab": "nibba_tab_theme",
+        "order": 1,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "nibba_theme_head",
+        "type": "ui_template",
+        "z": "b7f67da0.fbf1",
+        "group": "",
+        "name": "NibePi Global Theme",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "format": "<script>\n(function() {\n  if (window.__nibepiThemeLoaded) return;\n  window.__nibepiThemeLoaded = true;\n\n  var DEFAULT_STATE = { accent: '#0094ce', dark: false, nav: 'top' };\n\n  function hexToRgb(hex) {\n    var m = /^#?([a-f\\d]{2})([a-f\\d]{2})([a-f\\d]{2})$/i.exec(hex || '');\n    return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : { r: 0, g: 148, b: 206 };\n  }\n  function normalizeHex(hex) {\n    return /^#[a-f\\d]{6}$/i.test(hex || '') ? hex.toLowerCase() : DEFAULT_STATE.accent;\n  }\n  function loadState() {\n    var st = {};\n    try { st = JSON.parse(localStorage.getItem('nibepi_theme') || 'null') || {}; } catch (e) {}\n    return {\n      accent: normalizeHex(st.accent),\n      dark: !!st.dark,\n      nav: st.nav === 'side' ? 'side' : 'top'\n    };\n  }\n  var state = loadState();\n\n  function buildCss(s) {\n    var c = s.accent;\n    var rgb = hexToRgb(c);\n    var rgba = function(a) { return 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + a + ')'; };\n    var dark = s.dark;\n    var bg = dark ? '#121418' : '#f2f4f7';\n    var card = dark ? '#1d2128' : '#ffffff';\n    var text = dark ? '#e8ecf2' : '#222222';\n    var muted = dark ? '#a6b0c0' : '#5f6b7a';\n    var border = dark ? '#2d3340' : '#e3e7ed';\n    var inputBg = dark ? '#252a34' : '#ffffff';\n    var shadow = dark ? '0 1px 3px rgba(0,0,0,0.6)' : '0 1px 3px rgba(16,24,40,0.08), 0 1px 2px rgba(16,24,40,0.04)';\n    return [\n      ':root { --nibepi-accent:' + c + '; --nibepi-bg:' + bg + '; --nibepi-card:' + card + '; --nibepi-text:' + text + '; --nibepi-muted:' + muted + '; --nibepi-border:' + border + '; }',\n      'body.nr-dashboard-theme, .nr-dashboard-theme md-content { background-color: ' + bg + ' !important; color: ' + text + ' !important; }',\n\n      /* Toolbar */\n      '.nr-dashboard-theme md-toolbar#toolbar { background-color: ' + c + ' !important; color: #ffffff !important; box-shadow: 0 2px 6px rgba(0,0,0,0.18); min-height: 52px; }',\n      '.nr-dashboard-theme md-toolbar#toolbar .md-toolbar-tools { height: 52px; max-height: 52px; }',\n      '.nr-dashboard-theme md-toolbar#toolbar h1 { font-size: 18px; font-weight: 500; letter-spacing: 0.3px; }',\n\n      /* Sidenav (when used) */\n      '.nr-dashboard-theme md-sidenav { background-color: ' + card + ' !important; color: ' + text + ' !important; }',\n      '.nr-dashboard-theme md-sidenav md-list-item, .nr-dashboard-theme md-sidenav .md-button { color: ' + text + ' !important; }',\n      '.nr-dashboard-theme md-sidenav md-list-item.nr-menu-item-active { background-color: ' + rgba(0.14) + ' !important; border-left: 3px solid ' + c + '; }',\n\n      /* Top navbar */\n      '#nibepi-topnav { display: none; }',\n      'body.nibepi-nav-top #nibepi-topnav { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: ' + card + '; border-bottom: 1px solid ' + border + '; box-shadow: ' + shadow + '; position: relative; z-index: 2; }',\n      '@media (max-width: 700px) { body.nibepi-nav-top #nibepi-topnav { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; } body.nibepi-nav-top #nibepi-topnav::-webkit-scrollbar { display: none; } }',\n      '#nibepi-topnav a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 14px; line-height: 20px; color: ' + text + '; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid transparent; user-select: none; transition: background-color .15s, color .15s; }',\n      '#nibepi-topnav a:hover { background: ' + rgba(0.10) + '; }',\n      '#nibepi-topnav a.active { background: ' + c + '; color: #ffffff; font-weight: 500; }',\n      '#nibepi-topnav a.disabled { opacity: 0.4; pointer-events: none; }',\n      '#nibepi-topnav .nibepi-topnav-icon { display: inline-flex; align-items: center; width: 18px; height: 18px; font-size: 16px; overflow: hidden; }',\n      '#nibepi-topnav .nibepi-topnav-icon:empty { display: none; }',\n      '#nibepi-topnav .nibepi-topnav-icon svg { width: 18px; height: 18px; fill: currentColor; }',\n      '#nibepi-topnav .nibepi-topnav-icon i { font-size: 16px; line-height: 18px; }',\n      'body.nibepi-nav-top md-sidenav, body.nibepi-nav-top .md-sidenav-backdrop { display: none !important; }',\n      'body.nibepi-nav-top #nr-dashboard-toolbar > .md-icon-button:first-child { display: none !important; }',\n\n      /* Cards / groups */\n      '.nr-dashboard-theme .nr-dashboard-cardpanel, .nr-dashboard-theme ui-card-panel { background-color: ' + card + ' !important; color: ' + text + ' !important; border: 1px solid ' + border + ' !important; border-radius: 10px !important; box-shadow: ' + shadow + ' !important; overflow: hidden; }',\n      '.nr-dashboard-theme ui-card-panel md-card, .nr-dashboard-theme .nr-dashboard-cardpanel md-card { background-color: transparent !important; color: ' + text + ' !important; border: none !important; box-shadow: none !important; }',\n      '.nr-dashboard-theme .nr-dashboard-cardtitle { color: ' + c + ' !important; font-weight: 600 !important; font-size: 13px !important; text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1px solid ' + border + '; padding-bottom: 6px !important; }',\n\n      /* Widgets */\n      '.nr-dashboard-theme .nr-dashboard-text, .nr-dashboard-theme .nr-dashboard-slider, .nr-dashboard-theme .nr-dashboard-switch, .nr-dashboard-theme .nr-dashboard-dropdown, .nr-dashboard-theme .nr-dashboard-textinput, .nr-dashboard-theme p, .nr-dashboard-theme label { color: ' + text + ' !important; }',\n      '.nr-dashboard-theme .nr-dashboard-text .value { font-weight: 600; }',\n      '.nr-dashboard-theme .nr-dashboard-button .md-button { background-color: ' + c + ' !important; color: #ffffff !important; border-radius: 6px !important; box-shadow: none !important; text-transform: none !important; font-weight: 500; }',\n      '.nr-dashboard-theme .nr-dashboard-button .md-button:hover { filter: brightness(1.08); }',\n      '.nr-dashboard-theme .nr-dashboard-button .md-button[disabled] { opacity: 0.5; }',\n      '.nr-dashboard-theme md-slider .md-track.md-track-fill, .nr-dashboard-theme md-slider .md-thumb:after, .nr-dashboard-theme md-slider .md-sign { background-color: ' + c + ' !important; border-color: ' + c + ' !important; }',\n      '.nr-dashboard-theme md-slider .md-track { background-color: ' + border + ' !important; }',\n      '.nr-dashboard-theme md-switch.md-checked .md-thumb { background-color: ' + c + ' !important; }',\n      '.nr-dashboard-theme md-switch.md-checked .md-bar { background-color: ' + rgba(0.5) + ' !important; }',\n      /* Override accents compiled from ui_base (less) so the chosen colour is used everywhere */\n      'body.nr-dashboard-theme md-toolbar { background-color: ' + c + ' !important; }',\n      'body.nr-dashboard-theme .nr-dashboard-slider .md-track-fill, body.nr-dashboard-theme .nr-dashboard-slider .md-thumb::after, body.nr-dashboard-theme .nr-dashboard-slider .md-focus-ring, body.nr-dashboard-theme .nr-dashboard-slider .md-sign, body.nr-dashboard-theme .nr-dashboard-slider .md-min[md-discrete] .md-sign, body.nr-dashboard-theme .nr-dashboard-slider md-slider.md-min[md-discrete] .md-thumb::after { background-color: ' + c + ' !important; }',\n      'body.nr-dashboard-theme .nr-dashboard-slider .md-thumb::after { border-color: ' + c + ' !important; }',\n      'body.nr-dashboard-theme .nr-dashboard-slider md-slider.md-min[md-discrete] .md-thumb::after { border-color: transparent !important; }',\n      'body.nr-dashboard-theme .nr-dashboard-slider .md-sign::after, body.nr-dashboard-theme md-slider .md-sign::after { border-top-color: ' + c + ' !important; }',\n      'body.nr-dashboard-theme .nr-dashboard-switch md-switch.md-checked .md-thumb, body.nr-dashboard-theme .nr-dashboard-form form md-input-container md-switch.md-checked .md-thumb { background-color: ' + c + ' !important; }',\n      'body.nr-dashboard-theme .nr-dashboard-switch md-switch.md-checked .md-bar, body.nr-dashboard-theme .nr-dashboard-template md-switch.md-checked:not([disabled]) .md-bar { background-color: ' + rgba(0.5) + ' !important; }',\n      'body.nr-dashboard-theme .md-button.md-primary, body.nr-dashboard-theme .nr-dashboard-form-button, body.nr-dashboard-theme .nr-dashboard-template .md-button, body.nr-dashboard-theme .nr-dashboard-button .md-button.md-raised:not([disabled]).md-focused { background-color: ' + c + ' !important; }',\n      'body.nr-dashboard-theme md-input-container .md-input, body.nr-dashboard-theme .nr-dashboard-date-picker md-input-container .md-input { color: ' + text + ' !important; border-color: ' + border + ' !important; }',\n      'body.nr-dashboard-theme md-input-container.md-input-focused .md-input { border-color: ' + c + ' !important; }',\n      'body.nr-dashboard-theme .nr-dashboard-date-picker .md-button.md-icon-button md-icon { color: ' + c + ' !important; }',\n      'body.nr-dashboard-theme .nr-dashboard-template path, body.nr-dashboard-theme .nr-dashboard-form form .md-datepicker-open .md-datepicker-calendar-icon { fill: ' + c + ' !important; }',\n      'body.nr-dashboard-theme .nr-dashboard-template ::-webkit-scrollbar-thumb { background-color: ' + c + ' !important; }',\n      '.nr-dashboard-theme .md-select-menu-container { border-color: ' + c + ' !important; }',\n      'md-checkbox .md-icon, md-radio-button .md-off, md-radio-button .md-on { border-color: ' + c + ' !important; }',\n      'md-checkbox.md-checked .md-icon, md-radio-button.md-checked .md-on { background-color: ' + c + ' !important; }',\n      'md-divider { border-color: ' + border + ' !important; }',\n      '.md-calendar-day-header { background-color: ' + c + ' !important; }',\n      '.md-calendar-date.md-calendar-selected-date .md-calendar-date-selection-indicator { background-color: ' + c + ' !important; }',\n      '.md-calendar-date.md-calendar-date-today .md-calendar-date-selection-indicator { border-color: ' + c + ' !important; }',\n      '.nr-dashboard-theme md-input-container input, .nr-dashboard-theme md-input-container textarea, .nr-dashboard-theme md-select .md-select-value { color: ' + text + ' !important; border-color: ' + border + ' !important; }',\n      '.nr-dashboard-theme md-input-container.md-input-focused input, .nr-dashboard-theme md-select:focus .md-select-value { border-color: ' + c + ' !important; }',\n      '.nr-dashboard-theme md-input-container label, .nr-dashboard-theme md-select .md-select-placeholder { color: ' + muted + ' !important; }',\n      'md-select-menu-container md-content, md-menu-content { background-color: ' + card + ' !important; }',\n      'md-select-menu-container md-option { color: ' + text + ' !important; }',\n      'md-select-menu-container md-option[selected] { color: ' + c + ' !important; }',\n      'md-toast .md-toast-content, md-toast > div { border-radius: 8px !important; }',\n\n      /* Helpers used by custom templates */\n      '.nibepi-box { padding: 12px 14px; border-radius: 8px; border: 1px solid ' + border + '; background: ' + (dark ? '#252a34' : '#f7f9fb') + '; color: ' + text + '; }',\n      '.nibepi-box input[type=color] { -webkit-appearance: none; appearance: none; padding: 0; width: 52px; height: 34px; border: 1px solid ' + border + ' !important; border-radius: 6px; background: ' + inputBg + '; cursor: pointer; }',\n      '.nibepi-box input[type=color]::-webkit-color-swatch-wrapper { padding: 3px; }',\n      '.nibepi-box input[type=color]::-webkit-color-swatch { border: none; border-radius: 4px; }',\n      '.nibepi-swatch { color: #fff; border: 2px solid transparent; padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; }',\n      '.nibepi-swatch.selected { border-color: ' + text + '; box-shadow: 0 0 0 2px ' + card + ' inset; }',\n      '.nibepi-muted { color: ' + muted + '; font-size: 0.9em; }'\n    ].join('\\n');\n  }\n\n  var STYLE_ID = 'nibepi-theme-css';\n  function ensureStyleEl() {\n    var el = document.getElementById(STYLE_ID);\n    if (!el) {\n      el = document.createElement('style');\n      el.id = STYLE_ID;\n    }\n    // Lives at the end of <body> (not <head>, which the dashboard manages by child index) so it wins over dashboard styles.\n    var host = document.body || document.documentElement;\n    if (el.parentNode !== host || host.lastElementChild !== el) host.appendChild(el);\n    return el;\n  }\n\n  function applyNibepiTheme(accent, dark) {\n    if (accent !== undefined) state.accent = normalizeHex(accent);\n    if (dark !== undefined) state.dark = !!dark;\n    ensureStyleEl().textContent = buildCss(state);\n    applyNavMode();\n    syncThemeControls();\n  }\n\n  function saveState() {\n    try { localStorage.setItem('nibepi_theme', JSON.stringify(state)); } catch (e) {}\n  }\n\n  function setTheme(patch) {\n    for (var k in patch) if (patch.hasOwnProperty(k)) state[k] = patch[k];\n    state.accent = normalizeHex(state.accent);\n    saveState();\n    applyNibepiTheme();\n    renderTopNav(true);\n  }\n\n  // Keeps the controls on the \"Tema\" page in sync with the current state.\n  function syncThemeControls() {\n    var colorEl = document.getElementById('nibepi-color-input');\n    var hexEl = document.getElementById('nibepi-color-hex');\n    var darkEl = document.getElementById('nibepi-dark-toggle');\n    if (colorEl && colorEl.value !== state.accent) colorEl.value = state.accent;\n    if (hexEl) hexEl.textContent = state.accent;\n    if (darkEl) darkEl.checked = state.dark;\n    var navEls = document.querySelectorAll('input[name=\"nibepi-nav-mode\"]');\n    for (var i = 0; i < navEls.length; i++) navEls[i].checked = navEls[i].value === state.nav;\n    var sw = document.querySelectorAll('.nibepi-swatch');\n    for (var j = 0; j < sw.length; j++) {\n      var on = (sw[j].getAttribute('data-color') || '').toLowerCase() === state.accent;\n      if (on) sw[j].classList.add('selected'); else sw[j].classList.remove('selected');\n    }\n  }\n\n  // Event delegation: works regardless of when/how often the dashboard (re)renders the template.\n  document.addEventListener('input', function(ev) {\n    if (ev.target && ev.target.id === 'nibepi-color-input') setTheme({ accent: ev.target.value });\n  }, true);\n  document.addEventListener('change', function(ev) {\n    var t = ev.target;\n    if (!t) return;\n    if (t.id === 'nibepi-color-input') setTheme({ accent: t.value });\n    else if (t.id === 'nibepi-dark-toggle') setTheme({ dark: t.checked });\n    else if (t.name === 'nibepi-nav-mode' && t.checked) setTheme({ nav: t.value === 'side' ? 'side' : 'top' });\n  }, true);\n  document.addEventListener('click', function(ev) {\n    var t = ev.target;\n    while (t && t !== document && !(t.classList && (t.classList.contains('nibepi-swatch') || t.id === 'nibepi-theme-reset'))) t = t.parentNode;\n    if (!t || t === document) return;\n    ev.preventDefault();\n    if (t.id === 'nibepi-theme-reset') setTheme({ accent: DEFAULT_STATE.accent, dark: DEFAULT_STATE.dark, nav: DEFAULT_STATE.nav });\n    else setTheme({ accent: t.getAttribute('data-color') });\n  }, true);\n\n  // ---- Top navbar (alternative to the side menu) ----\n  function getMain() {\n    try {\n      if (!window.angular) return null;\n      return window.angular.element(document.body).controller() || null;\n    } catch (e) { return null; }\n  }\n  function currentIndex() {\n    var m = /#!?\\/(\\d+)/.exec(window.location.hash || '');\n    return m ? parseInt(m[1], 10) : 0;\n  }\n  function escapeHtml(s) {\n    return String(s == null ? '' : s).replace(/[&<>\"']/g, function(ch) {\n      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[ch];\n    });\n  }\n  // Reuse icons already rendered by the dashboard's ui-icon directive in the (hidden) sidenav.\n  function sidenavIcons() {\n    var out = [];\n    var items = document.querySelectorAll('md-sidenav md-list-item');\n    for (var i = 0; i < items.length; i++) {\n      var ic = items[i].querySelector('ui-icon');\n      out.push(ic ? ic.innerHTML : '');\n    }\n    return out;\n  }\n\n  var lastSig = '';\n  function renderTopNav(force) {\n    var toolbar = document.getElementById('toolbar');\n    var main = getMain();\n    if (!toolbar || !main || !main.menu) return;\n    var nav = document.getElementById('nibepi-topnav');\n    if (!nav) {\n      nav = document.createElement('nav');\n      nav.id = 'nibepi-topnav';\n      nav.addEventListener('click', function(ev) {\n        var a = ev.target;\n        while (a && a !== nav && a.tagName !== 'A') a = a.parentNode;\n        if (!a || a === nav) return;\n        ev.preventDefault();\n        var idx = parseInt(a.getAttribute('data-idx'), 10);\n        var m = getMain();\n        if (!m || !m.menu || !m.menu[idx]) return;\n        var inj = window.angular.element(document.body).injector();\n        inj.get('$rootScope').$evalAsync(function() { m.open(m.menu[idx], idx); });\n      });\n      toolbar.parentNode.insertBefore(nav, toolbar.nextSibling);\n      force = true;\n    }\n    var cur = currentIndex();\n    var sig = cur + '|' + document.querySelectorAll('md-sidenav ui-icon').length + '|' + main.menu.map(function(o) {\n      return [o.name, o.header, o.icon, !!o.hidden, !!o.disabled].join(',');\n    }).join(';');\n    if (!force && sig === lastSig) return;\n    lastSig = sig;\n    var icons = sidenavIcons();\n    var visible = 0;\n    var html = '';\n    for (var i = 0; i < main.menu.length; i++) {\n      var o = main.menu[i];\n      if (o.hidden) continue;\n      var name = (typeof main.getMenuName === 'function' ? main.getMenuName(o) : (o.header || o.name)) || ('#' + i);\n      var icon = icons[visible++] || '';\n      html += '<a href=\"#!/' + i + '\" data-idx=\"' + i + '\" class=\"' + (i === cur ? 'active' : '') + (o.disabled ? ' disabled' : '') + '\">' +\n        '<span class=\"nibepi-topnav-icon\">' + icon + '</span><span>' + escapeHtml(name) + '</span></a>';\n    }\n    nav.innerHTML = html;\n    var active = nav.querySelector('a.active');\n    if (active && active.scrollIntoView && force) {\n      try { active.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}\n    }\n  }\n\n  function applyNavMode() {\n    if (!document.body) return;\n    if (state.nav === 'top') document.body.classList.add('nibepi-nav-top');\n    else document.body.classList.remove('nibepi-nav-top');\n  }\n\n  window.applyNibepiTheme = applyNibepiTheme;\n  window.nibepiSyncThemeControls = syncThemeControls;\n\n  applyNibepiTheme();\n  window.addEventListener('hashchange', function() { renderTopNav(false); });\n  setInterval(function() {\n    var el = ensureStyleEl();\n    if (!el.textContent) el.textContent = buildCss(state);\n    applyNavMode();\n    renderTopNav(false);\n    syncThemeControls();\n  }, 700);\n})();\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "global",
+        "x": 200,
+        "y": 1200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "nibba_theme_picker",
+        "type": "ui_template",
+        "z": "b7f67da0.fbf1",
+        "group": "nibba_grp_theme",
+        "name": "Theme Color Picker & Dark Mode",
+        "order": 1,
+        "width": "12",
+        "height": "7",
+        "format": "<div class=\"nibepi-box\" style=\"display:flex;flex-direction:column;gap:14px;\">\n  <div style=\"display:flex;align-items:center;gap:12px;flex-wrap:wrap;\">\n    <label for=\"nibepi-color-input\" style=\"font-weight:bold;\">Accentfärg:</label>\n    <input id=\"nibepi-color-input\" type=\"color\" value=\"#0094ce\" />\n    <span id=\"nibepi-color-hex\" class=\"nibepi-muted\">#0094ce</span>\n  </div>\n  <div style=\"display:flex;gap:8px;flex-wrap:wrap;\">\n    <button type=\"button\" class=\"nibepi-swatch\" data-color=\"#0094ce\" style=\"background:#0094ce;\">Nibe Blå</button>\n    <button type=\"button\" class=\"nibepi-swatch\" data-color=\"#2e7d32\" style=\"background:#2e7d32;\">Skogsgrön</button>\n    <button type=\"button\" class=\"nibepi-swatch\" data-color=\"#c62828\" style=\"background:#c62828;\">Korallröd</button>\n    <button type=\"button\" class=\"nibepi-swatch\" data-color=\"#6a1b9a\" style=\"background:#6a1b9a;\">Lila</button>\n    <button type=\"button\" class=\"nibepi-swatch\" data-color=\"#ef6c00\" style=\"background:#ef6c00;\">Bärnsten</button>\n    <button type=\"button\" class=\"nibepi-swatch\" data-color=\"#00695c\" style=\"background:#00695c;\">Teal</button>\n    <button type=\"button\" class=\"nibepi-swatch\" data-color=\"#37474f\" style=\"background:#37474f;\">Grafit</button>\n  </div>\n  <div style=\"display:flex;align-items:center;gap:10px;\">\n    <input id=\"nibepi-dark-toggle\" type=\"checkbox\" style=\"width:18px;height:18px;cursor:pointer;\" />\n    <label for=\"nibepi-dark-toggle\" style=\"font-weight:bold;cursor:pointer;\">Mörkt tema (Dark mode)</label>\n  </div>\n  <div style=\"display:flex;align-items:center;gap:14px;flex-wrap:wrap;\">\n    <span style=\"font-weight:bold;\">Navigering:</span>\n    <label style=\"cursor:pointer;display:inline-flex;align-items:center;gap:6px;\"><input type=\"radio\" name=\"nibepi-nav-mode\" value=\"top\" /> Toppmeny</label>\n    <label style=\"cursor:pointer;display:inline-flex;align-items:center;gap:6px;\"><input type=\"radio\" name=\"nibepi-nav-mode\" value=\"side\" /> Sidomeny</label>\n  </div>\n  <div>\n    <button type=\"button\" id=\"nibepi-theme-reset\" style=\"padding:6px 14px;border-radius:6px;border:1px solid #888;background:transparent;color:inherit;cursor:pointer;\">Återställ standardtema</button>\n  </div>\n  <div class=\"nibepi-muted\">Inställningarna sparas i den här webbläsaren.</div>\n</div>\n<script>\n(function() {\n  // Logic lives in the global \"NibePi Global Theme\" template; only sync control values here.\n  setTimeout(function() { if (window.nibepiSyncThemeControls) window.nibepiSyncThemeControls(); }, 0);\n})();\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "x": 440,
+        "y": 1200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "nibba_in_pump_status",
+        "type": "nibe-input",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "pump_status",
+        "add": false,
+        "x": 160,
+        "y": 1280,
+        "wires": [
+            [
+                "nibba_fn_pump_status"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "nibba_fn_pump_status",
+        "type": "function",
+        "z": "b7f67da0.fbf1",
+        "name": "Split pump_status",
+        "func": "var s = msg.payload || {};\nreturn [\n  { payload: s.compressorStateText || \"Okänd\" },\n  { payload: s.defrosting ? (\"Aktiv: \" + (s.defrostText || \"Avfrostning\")) : \"Nej (Ingen avfrostning)\" },\n  { payload: s.additionText || \"Av (0 kW)\" }\n];",
+        "outputs": 3,
+        "noerr": 0,
+        "x": 380,
+        "y": 1280,
+        "wires": [
+            [
+                "nibba_ui_cpr_status"
+            ],
+            [
+                "nibba_ui_defrost_status"
+            ],
+            [
+                "nibba_ui_add_status"
+            ]
+        ]
+    },
+    {
+        "id": "nibba_ui_cpr_status",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "nibba_grp_status",
+        "order": 1,
+        "width": "4",
+        "height": "1",
+        "name": "Kompressorstatus",
+        "label": "Kompressor",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 640,
+        "y": 1240,
+        "wires": []
+    },
+    {
+        "id": "nibba_ui_defrost_status",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "nibba_grp_status",
+        "order": 2,
+        "width": "4",
+        "height": "1",
+        "name": "Avfrostningsstatus",
+        "label": "Avfrostning",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 640,
+        "y": 1280,
+        "wires": []
+    },
+    {
+        "id": "nibba_ui_add_status",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "nibba_grp_status",
+        "order": 3,
+        "width": "4",
+        "height": "1",
+        "name": "Tillsatsstatus",
+        "label": "Tillsats",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 640,
+        "y": 1320,
+        "wires": []
+    },
+    {
+        "id": "nibba_in_reg_summary",
+        "type": "nibe-input",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "regulation_summary",
+        "add": false,
+        "x": 180,
+        "y": 1380,
+        "wires": [
+            [
+                "nibba_ui_reg_summary"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "nibba_ui_reg_summary",
+        "type": "ui_template",
+        "z": "b7f67da0.fbf1",
+        "group": "nibba_grp_status",
+        "order": 4,
+        "width": "12",
+        "height": "2",
+        "name": "Regleringsöverblick",
+        "format": "<div class=\"nibepi-box\">\n  <div style=\"font-weight:bold;margin-bottom:6px;\">Nuvarande reglering &amp; kurvpåverkan</div>\n  <div ng-if=\"!msg.payload || !msg.payload.text\" class=\"nibepi-muted\">Ingen aktiv kurvreglering rapporterad än.</div>\n  <div ng-if=\"msg.payload && msg.payload.text\" style=\"font-size:0.95em;line-height:1.5;\">{{msg.payload.text}}</div>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "x": 440,
+        "y": 1380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "nibba_in_exhaust_alarm",
+        "type": "nibe-input",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "exhaust_alarm",
+        "add": false,
+        "x": 180,
+        "y": 1440,
+        "wires": [
+            [
+                "nibba_ui_exhaust_alarm"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "nibba_ui_exhaust_alarm",
+        "type": "ui_template",
+        "z": "b7f67da0.fbf1",
+        "group": "nibba_grp_alarm",
+        "order": 1,
+        "width": "12",
+        "height": "2",
+        "name": "Frånluftslarm ruta",
+        "format": "<div class=\"nibepi-box\" ng-style=\"{'border-left': '5px solid ' + (msg.payload && msg.payload.hasAlarm ? '#d32f2f' : (msg.payload && msg.payload.severity === 'warning' ? '#f57c00' : '#2e7d32'))}\">\n  <div style=\"font-weight:bold;margin-bottom:4px;\">Frånluftssystem – Larmstatus</div>\n  <div ng-if=\"!msg.payload\">Väntar på status från värmepumpen...</div>\n  <div ng-if=\"msg.payload && !msg.payload.hasAlarm\" style=\"color:#4caf50;font-weight:600;\">✓ {{msg.payload.text || 'Inga larm'}}</div>\n  <div ng-if=\"msg.payload && msg.payload.hasAlarm\" style=\"color:#ff5252;font-weight:700;\">⚠ Larm {{msg.payload.code}}: {{msg.payload.text}}</div>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "x": 440,
+        "y": 1440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "nibba_in_power_usage",
+        "type": "nibe-input",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "power_usage",
+        "add": false,
+        "x": 180,
+        "y": 1520,
+        "wires": [
+            [
+                "nibba_fn_power_usage"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "nibba_fn_power_usage",
+        "type": "function",
+        "z": "b7f67da0.fbf1",
+        "name": "Format power & history",
+        "func": "var p = msg.payload || {};\nvar summary = (p.totalKw !== undefined ? p.totalKw : 0) + \" kW (\" + (p.component || \"Viloläge\") + \" — Kompressor: \" + (p.compressorKw || 0) + \" kW, Tillsats: \" + (p.additionKw || 0) + \" kW)\";\nvar chartMsgs = [\n  { topic: \"Totalt (kW)\", payload: Number(p.totalKw) || 0, timestamp: p.timestamp },\n  { topic: \"Kompressor (kW)\", payload: Number(p.compressorKw) || 0, timestamp: p.timestamp },\n  { topic: \"Tillsats (kW)\", payload: Number(p.additionKw) || 0, timestamp: p.timestamp }\n];\nreturn [{ payload: summary }, chartMsgs];",
+        "outputs": 2,
+        "noerr": 0,
+        "x": 410,
+        "y": 1520,
+        "wires": [
+            [
+                "nibba_ui_power_now"
+            ],
+            [
+                "nibba_ui_power_chart"
+            ]
+        ]
+    },
+    {
+        "id": "nibba_ui_power_now",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "nibba_grp_power",
+        "order": 1,
+        "width": "12",
+        "height": "1",
+        "name": "Aktuell effekt",
+        "label": "Aktuell förbrukning",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 660,
+        "y": 1500,
+        "wires": []
+    },
+    {
+        "id": "nibba_ui_power_chart",
+        "type": "ui_chart",
+        "z": "b7f67da0.fbf1",
+        "name": "Strömförbrukning historik",
+        "group": "nibba_grp_power",
+        "order": 2,
+        "width": "12",
+        "height": "5",
+        "label": "Historik strömförbrukning (kW)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm",
+        "interpolate": "linear",
+        "nodata": "Väntar på mätdata...",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "10",
+        "removeOlder": "24",
+        "removeOlderPoints": "288",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "colors": [
+            "#1f77b4",
+            "#2ca02c",
+            "#d62728"
+        ],
+        "outputs": 1,
+        "x": 670,
+        "y": 1550,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "nibba_in_outdoor_add",
+        "type": "nibe-input",
+        "z": "358baec9.c8b902",
+        "server": "844659a2.8d8508",
+        "name": "outdoor_set_add",
+        "add": false,
+        "x": 480,
+        "y": 830,
+        "wires": [
+            [
+                "nibba_ui_outdoor_add"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "nibba_ui_outdoor_add",
+        "type": "ui_slider",
+        "z": "358baec9.c8b902",
+        "name": "Utomhustemp blockering (Tillsats)",
+        "label": "Utomhustemperatur blockering (Tillsats) {{value}} °C",
+        "tooltip": "Stopptemperatur för el-tillsats (register 47376)",
+        "group": "95b0af9c.89089",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "passthru": false,
+        "outs": "end",
+        "topic": "outdoor_set_add",
+        "min": "-25",
+        "max": "30",
+        "step": "1",
+        "x": 740,
+        "y": 830,
+        "wires": [
+            [
+                "nibba_out_outdoor_add"
+            ]
+        ]
+    },
+    {
+        "id": "nibba_out_outdoor_add",
+        "type": "nibe-output",
+        "z": "358baec9.c8b902",
+        "server": "844659a2.8d8508",
+        "name": "outdoor_set_add",
+        "x": 990,
+        "y": 830,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "nibba_in_max_add",
+        "type": "nibe-input",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "max_add_power",
+        "add": false,
+        "x": 180,
+        "y": 1620,
+        "wires": [
+            [
+                "nibba_ui_max_add",
+                "nibba_fn_max_add_txt"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "nibba_fn_max_add_txt",
+        "type": "function",
+        "z": "b7f67da0.fbf1",
+        "name": "Format max add kW",
+        "func": "var kw = Number(msg.payload);\nif (isNaN(kw)) return null;\nvar txt = kw === 0 ? \"0 kW (Helt blockerad)\" : (kw >= 7.5 ? \"7.5 kW (Max / ej begränsad)\" : kw.toFixed(1) + \" kW (Begränsad)\");\nreturn { payload: txt };",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 420,
+        "y": 1660,
+        "wires": [
+            [
+                "nibba_ui_max_add_txt"
+            ]
+        ]
+    },
+    {
+        "id": "nibba_ui_max_add_txt",
+        "type": "ui_text",
+        "z": "b7f67da0.fbf1",
+        "group": "nibba_grp_add_limit",
+        "order": 1,
+        "width": "12",
+        "height": "1",
+        "name": "Max tillsats status",
+        "label": "Nuvarande begränsning",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 670,
+        "y": 1660,
+        "wires": []
+    },
+    {
+        "id": "nibba_ui_max_add",
+        "type": "ui_slider",
+        "z": "b7f67da0.fbf1",
+        "name": "Max tillsats (kW)",
+        "label": "Max tillsats (0 = blockerad, max 7,5 kW): {{value}} kW",
+        "tooltip": "Register 47212 i steg om 0,5 kW",
+        "group": "nibba_grp_add_limit",
+        "order": 2,
+        "width": "12",
+        "height": "1",
+        "passthru": false,
+        "outs": "end",
+        "topic": "max_add_power",
+        "min": "0",
+        "max": "7.5",
+        "step": "0.5",
+        "x": 430,
+        "y": 1610,
+        "wires": [
+            [
+                "nibba_out_max_add",
+                "nibba_fn_max_add_txt"
+            ]
+        ]
+    },
+    {
+        "id": "nibba_out_max_add",
+        "type": "nibe-output",
+        "z": "b7f67da0.fbf1",
+        "server": "844659a2.8d8508",
+        "name": "max_add_power",
+        "x": 670,
+        "y": 1610,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "nibba_ui_curve_target",
+        "type": "ui_dropdown",
+        "z": "b7f67da0.fbf1",
+        "name": "Kurvjusteringsmål",
+        "label": "Kurvjusteringsmål (S1 & S2)",
+        "tooltip": "Välj om summerade regleringar styr Offset eller Värmekurva S1/S2",
+        "place": "Välj mål",
+        "group": "605e2041.0137e",
+        "order": 6,
+        "width": "12",
+        "height": "1",
+        "passthru": false,
+        "multiple": false,
+        "options": [
+            {
+                "label": "Offset-register (standard)",
+                "value": "offset",
+                "type": "str"
+            },
+            {
+                "label": "Värmekurva S1/S2",
+                "value": "heatcurve",
+                "type": "str"
+            }
+        ],
+        "payload": "offset",
+        "topic": "curve_target",
+        "x": 430,
+        "y": 1730,
+        "wires": [
+            [
+                "nibba_cfg_curve_target"
+            ]
+        ]
+    },
+    {
+        "id": "nibba_cfg_curve_target",
+        "type": "subflow:c191a5d.5d76258",
+        "z": "b7f67da0.fbf1",
+        "name": "Save curve_target",
+        "env": [
+            {
+                "name": "Name",
+                "value": "home",
+                "type": "str"
+            },
+            {
+                "name": "Function",
+                "value": "curve_target",
+                "type": "str"
+            }
+        ],
+        "x": 680,
+        "y": 1730,
+        "wires": [
+            [],
+            []
+        ]
+    },
+    {
+        "id": "nibba_base_hc_s1",
+        "type": "subflow:c191a5d.5d76258",
+        "z": "b7f67da0.fbf1",
+        "name": "Save base_heatcurve_s1",
+        "env": [
+            {
+                "name": "Name",
+                "value": "home",
+                "type": "str"
+            },
+            {
+                "name": "Function",
+                "value": "base_heatcurve_s1",
+                "type": "str"
+            }
+        ],
+        "x": 640,
+        "y": 630,
+        "wires": [
+            [],
+            []
+        ]
+    },
+    {
+        "id": "nibba_base_hc_s2",
+        "type": "subflow:c191a5d.5d76258",
+        "z": "b7f67da0.fbf1",
+        "name": "Save base_heatcurve_s2",
+        "env": [
+            {
+                "name": "Name",
+                "value": "home",
+                "type": "str"
+            },
+            {
+                "name": "Function",
+                "value": "base_heatcurve_s2",
+                "type": "str"
+            }
+        ],
+        "x": 1090,
+        "y": 670,
+        "wires": [
+            [],
             []
         ]
     }
